@@ -53,7 +53,7 @@ function validate_qris_settings(array $input,string $image,array $current,bool $
     return $settings;
 }
 function handle_payment_settings(): never {
-    require_admin();$uploaded='';
+    require_admin();ob_start();$uploaded='';
     try {
         if(!is_string($_POST['csrf']??null)||!hash_equals(auth_csrf(),$_POST['csrf']))throw new InvalidArgumentException('Sesi kedaluwarsa. Muat ulang halaman.');
         $current=load_payment_settings();
@@ -64,9 +64,11 @@ function handle_payment_settings(): never {
             $mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);$types=['image/png'=>'png','image/jpeg'=>'jpg','image/webp'=>'webp'];
             if(!isset($types[$mime])||!getimagesize($file['tmp_name']))throw new InvalidArgumentException('Gunakan QRIS berupa PNG, JPG, atau WebP.');
             $dir=__DIR__.'/../assets/images/payments/uploads';
-            if(!is_dir($dir)&&!mkdir($dir,0775,true))throw new RuntimeException('Folder QRIS gagal dibuat.');
+            if(!is_dir($dir)&&!mkdir($dir,0777,true))throw new RuntimeException('Folder QRIS gagal dibuat.');
+            if(!is_writable($dir)){@chmod($dir,0777);}
+            if(!is_writable($dir))throw new RuntimeException('Folder QRIS tidak dapat ditulis. Periksa permission folder uploads.');
             $uploaded='assets/images/payments/uploads/qris_'.bin2hex(random_bytes(16)).'.'.$types[$mime];
-            if(!move_uploaded_file($file['tmp_name'],__DIR__.'/../'.$uploaded))throw new RuntimeException('QRIS gagal diunggah.');
+            if(!@move_uploaded_file($file['tmp_name'],__DIR__.'/../'.$uploaded))throw new RuntimeException('QRIS gagal diunggah.');
             $image=$uploaded;
         }
         if(($_POST['action']??'')==='admin_qris_save') {
