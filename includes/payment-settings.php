@@ -68,7 +68,7 @@ function handle_payment_settings(): never {
             if(!is_writable($dir)){@chmod($dir,0777);}
             if(!is_writable($dir))throw new RuntimeException('Folder QRIS tidak dapat ditulis. Periksa permission folder uploads.');
             $uploaded='assets/images/payments/uploads/qris_'.bin2hex(random_bytes(16)).'.'.$types[$mime];
-            if(!@move_uploaded_file($file['tmp_name'],__DIR__.'/../'.$uploaded))throw new RuntimeException('QRIS gagal diunggah.');
+            if(!@move_uploaded_file($file['tmp_name'],__DIR__.'/../'.$uploaded))throw new RuntimeException('QRIS gagal diunggah. Periksa permission folder uploads.');
             $image=$uploaded;
         }
         if(($_POST['action']??'')==='admin_qris_save') {
@@ -83,11 +83,11 @@ function handle_payment_settings(): never {
         }
         $json=json_encode($settings,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
         $st=db()->prepare('INSERT INTO payment_settings(id,settings_json) VALUES(1,?) ON DUPLICATE KEY UPDATE settings_json=VALUES(settings_json)');
-        $st->bind_param('s',$json);if(!$st->execute())throw new RuntimeException('Pengaturan gagal disimpan.');$st->close();
+        $st->bind_param('s',$json);if(!$st->execute())throw new RuntimeException('Pengaturan gagal disimpan: '.$st->error);$st->close();
         flash('success',($_POST['action']??'')==='admin_qris_save'?($settings['qris_enabled']?'QRIS berhasil diaktifkan. Pelanggan sekarang dapat memilih QRIS saat checkout.':'QRIS berhasil dinonaktifkan.'):'Pengaturan pembayaran berhasil disimpan.');
     }catch(Throwable $error){
         if($uploaded&&is_file(__DIR__.'/../'.$uploaded))unlink(__DIR__.'/../'.$uploaded);
-        flash('error',$error instanceof InvalidArgumentException?$error->getMessage():'Pengaturan pembayaran gagal disimpan.');
+        flash('error',$error->getMessage()?:'Pengaturan pembayaran gagal disimpan.');
     }
     redirect('?page=admin&tab=payments'.(($_POST['action']??'')==='admin_qris_save'?'#qris-settings':''));
 }
