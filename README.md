@@ -61,8 +61,8 @@ Aplikasi akan mencoba koneksi MySQL/MariaDB XAMPP pada port **3306**, lalu **330
 Panduan hosting lain: `DEPLOYMENT.md` (shared hosting), `PANDUAN-HOSTING-GRATIS.md` (InfinityFree), `VERCEL.md` (Vercel). Untuk produksi saat ini, gunakan Railway.
 
 ## Login Admin Default
-- Email: `admin@aromehouse.com`
-- Password: `admin123`
+- Admin — Email: `admin@aromehouse.com`, Password: `admin123`
+- Owner — Email: `owner@aromehouse.test`, Password: berbeda dari admin (hubungi pemilik akun)
 
 Setelah login sebagai admin, buka `?page=admin` atau klik ikon dashboard pada header. Segera ganti password setelah login pertama.
 
