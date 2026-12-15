@@ -39,6 +39,13 @@ function cart_subtotal(): float {
     return $total;
 }
 
+function courier_partners(): array {
+    return ['JNE'=>'https://www.jne.co.id/tracking-package','J&T Express'=>'https://jet.co.id/track','SiCepat'=>'https://www.sicepat.com/checkAwb','AnterAja'=>'https://anteraja.id/tracking','Ninja Xpress'=>'https://www.ninjaxpress.co/id-id/tracking','ID Express'=>'https://idexpress.com/track','Pos Indonesia'=>'https://www.posindonesia.co.id/id/tracking','Lion Parcel'=>'https://lionparcel.com/tracking','GoSend'=>'','Grab Express'=>'','Kurir Toko'=>''];
+}
+function courier_tracking_url(string $courier): string {
+    foreach(courier_partners() as $name=>$url)if(strcasecmp($name,trim($courier))===0)return $url;
+    return '';
+}
 function shipping_cost(string $method): int {
     global $shippingMethods;
     return $shippingMethods[$method] ?? 0;
