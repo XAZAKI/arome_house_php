@@ -24,6 +24,7 @@ function ensure_compliance_schema(): void {
 }
 function site_settings(): array {$rows=[];$r=db()->query('SELECT setting_key,setting_value FROM website_settings');while($r&&$x=$r->fetch_assoc())$rows[$x['setting_key']]=$x['setting_value'];return $rows;}
 function active_shipping_methods(): array {$out=[];$r=db()->query('SELECT name,cost FROM shipping_methods WHERE is_active=1 ORDER BY cost,id');while($r&&$x=$r->fetch_assoc())$out[$x['name']]=(int)$x['cost'];return $out;}
+function active_shipping_etas(): array {$out=[];$r=db()->query('SELECT name,eta FROM shipping_methods WHERE is_active=1');while($r&&$x=$r->fetch_assoc())$out[$x['name']]=(string)$x['eta'];return $out;}
 function compliance_csrf(): string{return $_SESSION['compliance_csrf']??=bin2hex(random_bytes(32));}
 function compliance_ok(): bool{return is_string($_POST['csrf']??null)&&hash_equals(compliance_csrf(),$_POST['csrf']);}
 function handle_compliance_action(string $action): never {

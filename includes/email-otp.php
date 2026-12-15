@@ -9,8 +9,12 @@ function email_otp_config(): array {
     static $config;
     if ($config !== null) return $config;
 
+    $envProvider = getenv('EMAIL_PROVIDER') ?: '';
+    if ($envProvider === '') {
+        $envProvider = (getenv('BREVO_API_KEY') ?: '') !== '' ? 'brevo' : (((getenv('SMTP_USERNAME') ?: getenv('GMAIL_USER') ?: '') !== '') ? 'smtp' : 'local');
+    }
     $defaults = [
-        'provider' => getenv('EMAIL_PROVIDER') ?: 'local',
+        'provider' => $envProvider,
         'host' => getenv('SMTP_HOST') ?: 'smtp.gmail.com',
         'port' => (int)(getenv('SMTP_PORT') ?: 587),
         'encryption' => getenv('SMTP_ENCRYPTION') ?: 'tls',
@@ -54,7 +58,7 @@ function email_otp_ready(): bool {
 function email_otp_assert_ready(): void {
     if (auth_email_local_mode()) return;
     if (!email_otp_ready()) {
-        throw new InvalidArgumentException('Pengiriman email belum aktif. Administrator perlu mengisi config/email.local.php dengan akun Gmail dan App Password.');
+        throw new InvalidArgumentException('Pengiriman email belum aktif. Administrator perlu mengatur BREVO_API_KEY atau SMTP_* (atau config/email.local.php) di server hosting.');
     }
     if (!extension_loaded('openssl')) {
         throw new InvalidArgumentException('Ekstensi OpenSSL PHP perlu diaktifkan untuk mengirim email aman.');

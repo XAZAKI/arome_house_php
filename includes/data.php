@@ -188,9 +188,11 @@ $paymentMethods = [
     'COD (Bayar di Tempat)'
 ];
 
-$shippingMethods = [
-    'Reguler (2–4 hari)' => 16000,
-    'Next Day (1 hari)' => 26000,
-    'Same Day (hari ini)' => 35000,
-];
+if (empty($shippingMethods)) {
+    $shippingMethods = [
+        'Reguler (2–4 hari)' => 16000,
+        'Next Day (1 hari)' => 26000,
+        'Same Day (hari ini)' => 35000,
+    ];
+}
 

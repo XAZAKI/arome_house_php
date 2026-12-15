@@ -5,7 +5,9 @@ function whatsapp_otp_config(): array {
     $file=__DIR__.'/../config/whatsapp.local.php';
     $local=is_file($file)?require $file:[];
     if(!is_array($local))throw new RuntimeException('Konfigurasi WhatsApp tidak valid.');
-    return $config=array_replace(['provider'=>getenv('WHATSAPP_PROVIDER')?:'local','token'=>getenv('FONNTE_TOKEN')?:''],$local);
+    $envToken=getenv('FONNTE_TOKEN')?:'';
+    $envProvider=getenv('WHATSAPP_PROVIDER')?:($envToken!==''?'fonnte':'local');
+    return $config=array_replace(['provider'=>$envProvider,'token'=>$envToken],$local);
 }
 function auth_whatsapp_local_mode(): bool {
     return whatsapp_otp_config()['provider']==='local' && auth_local_mode();

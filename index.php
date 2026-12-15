@@ -19,6 +19,7 @@ require_once __DIR__ . '/includes/data.php';
 require_once __DIR__ . '/includes/erp-compliance.php';
 ensure_compliance_schema();
 $shippingMethods=active_shipping_methods();
+$shippingEta=active_shipping_etas();
 require_once __DIR__ . '/includes/hero-ads.php';
 require_once __DIR__ . '/includes/account-settings.php';
 require_once __DIR__.'/includes/profile-photo.php';
@@ -86,9 +87,9 @@ if ($_SERVER['REQUEST_METHOD']==='GET' && ($_GET['cart_snapshot'] ?? '')==='1') 
 }
 block_admin_purchase($page, is_string($_POST['action'] ?? '') ? ($_POST['action'] ?? '') : '');
 require_once __DIR__.'/includes/admin-reset.php';
-if ($page==='checkout' && isset($_SESSION['user']) && !is_admin() && !customer_phone_verified()) {
-    flash('error','Verifikasi nomor WhatsApp Anda terlebih dahulu sebelum checkout.');
-    redirect('?page=account#phone-verification');
+if ($page==='checkout' && isset($_SESSION['user']) && !is_admin() && !customer_contact_verified()) {
+    flash('error','Verifikasi email atau nomor WhatsApp Anda terlebih dahulu sebelum checkout.');
+    redirect('?page=account');
 }
 if ($page==='checkout' && ($stockErrors=cart_stock_errors())) {
     flash('error',implode(' ',$stockErrors).' Perbaiki keranjang sebelum checkout.');
@@ -212,7 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $canonicalPhone=$identity; $legacyPhone=$identity;
         try { $canonicalPhone=auth_phone($identity); $legacyPhone='0'.substr($canonicalPhone,2); } catch (InvalidArgumentException $error) {}
-        $stmt = db()->prepare('SELECT id, name, email, phone, password, role, is_active, phone_verified_at FROM users WHERE email = ? OR phone = ? OR phone = ? LIMIT 1');
+        $stmt = db()->prepare('SELECT id, name, email, phone, password, role, is_active, phone_verified_at, email_verified_at FROM users WHERE email = ? OR phone = ? OR phone = ? LIMIT 1');
         $stmt->bind_param('sss', $identity, $canonicalPhone, $legacyPhone);
         $stmt->execute();
         $user = $stmt->get_result()->fetch_assoc();
@@ -240,9 +241,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         flash('success', 'Login berhasil. Selamat datang, ' . $user['name'] . '!');
-        if (empty($user['phone_verified_at'])) {
-            flash('error', 'Verifikasi nomor WhatsApp Anda dulu agar akun aktif dan pesanan bisa diproses.');
-            redirect('?page=account#phone-verification');
+        if (empty($user['phone_verified_at']) && empty($user['email_verified_at'])) {
+            flash('error', 'Verifikasi email atau nomor WhatsApp Anda dulu agar akun aktif dan pesanan bisa diproses.');
+            redirect('?page=account');
         }
         redirect('?page=account');
     }
@@ -381,7 +382,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         try { $method = checkout_payment_method($_POST); }
         catch (InvalidArgumentException $error) { flash('error',$error->getMessage()); redirect('?page=checkout'); }
-        $shipping = $_POST['shipping_method'] ?? 'Reguler (2–4 hari)';
+        $shipping = is_string($_POST['shipping_method'] ?? null) ? $_POST['shipping_method'] : '';
         $address = trim($_POST['address'] ?? '');
         if (!is_string($shipping) || !isset($shippingMethods[$shipping])) { flash('error','Pilih metode pengiriman yang tersedia.'); redirect('?page=checkout'); }
 

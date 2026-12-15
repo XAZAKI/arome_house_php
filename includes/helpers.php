@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Jakarta');
 require_once __DIR__.'/bank-payment.php';
 function e($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -160,5 +161,17 @@ function customer_phone_verified(): bool {
     $row = $stmt->get_result()->fetch_assoc();
     $stmt->close();
     return !empty($row['phone_verified_at']);
+}
+
+function customer_contact_verified(): bool {
+    if (!isset($_SESSION['user']['id'])) return false;
+    $stmt = db()->prepare('SELECT phone_verified_at, email_verified_at FROM users WHERE id = ? LIMIT 1');
+    if (!$stmt) return false;
+    $id = (int)$_SESSION['user']['id'];
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return !empty($row['phone_verified_at']) || !empty($row['email_verified_at']);
 }
 ?>

@@ -20,10 +20,31 @@ File `config/*.local.php` tidak ikut ke GitHub (sudah masuk `.gitignore`). Isi k
 | `APP_URL` | Alamat situs online, untuk link reset password |
 | `EMAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_ENCRYPTION`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_FROM_NAME`, `MAIL_REPLY_TO` | Pengiriman email/OTP lewat SMTP |
 | `BREVO_API_KEY` | Pengiriman email lewat Brevo API |
-| `FONNTE_TOKEN` | OTP WhatsApp lewat Fonnte |
+| `FONNTE_TOKEN` | OTP WhatsApp lewat Fonnte (otomatis aktif jika token diisi) |
 | `MIDTRANS_SANDBOX_SERVER_KEY` | Pembayaran QRIS dinamis Midtrans (sandbox) |
 
-Nilai di `config/*.local.php` (jika ada) mengesampingkan variabel lingkungan.
+Nilai di `config/*.local.php` (jika ada) mengesampingkan variabel lingkungan. Jika `EMAIL_PROVIDER` kosong, aplikasi memakai `brevo` saat `BREVO_API_KEY` terisi, atau `smtp` saat `SMTP_USERNAME` terisi.
+
+## Panduan UAT: Pembayaran, Pengiriman, dan Akun Uji
+
+### Pembayaran QRIS dinamis (Midtrans Sandbox)
+1. Daftar di https://dashboard.midtrans.com, pilih lingkungan **Sandbox**, lalu ambil **Server Key Sandbox** (`SB-Mid-server-...`).
+2. Di Railway → tab **Variables**, isi `MIDTRANS_SANDBOX_SERVER_KEY` dan `APP_URL` (alamat Railway, misal `https://nama-app.up.railway.app`).
+3. Tunggu deploy ulang, lalu buka Admin → Pengaturan Pembayaran. Panel Midtrans harus menampilkan **Terhubung**.
+4. Saat checkout, pilih **QRIS**. Sistem membuat kode QR dinamis per pesanan dengan nominal otomatis (harga produk + ongkir) dan menampilkannya di halaman Menunggu pembayaran.
+5. Di dashboard Midtrans, isi **Payment Notification URL** ke `https://<domain-railway>/midtrans-notification.php`. Tanpa webhook, status tetap diperbarui lewat pengecekan otomatis tiap 15 detik selama halaman pesanan terbuka.
+6. Mode Sandbox hanya simulasi (tanpa uang sungguhan) dan cocok untuk UAT. Untuk QRIS uang nyata diperlukan akun Midtrans produksi dengan verifikasi bisnis, atau unggah QRIS statis toko di Admin → Pengaturan Pembayaran lalu konfirmasi pembayaran manual di Admin → Pesanan Masuk.
+
+### Pengiriman
+- Admin → **Zona & Biaya Pengiriman** mengatur ongkir yang tampil di checkout (nama zona, biaya, estimasi).
+- Status pesanan diubah di Admin → **Pesanan Masuk**: Diproses → Dikemas → Dikirim → Selesai.
+- Kurir dan nomor resi diisi di Admin → **Tracking Pengiriman**; pelanggan melihatnya di halaman Lacak Pesanan.
+- Untuk UAT, ongkir manual per zona sudah cukup. API kurir berbayar (RajaOngkir/Biteship) tidak wajib.
+
+### Verifikasi akun dan OTP
+- Pendaftaran wajib verifikasi email atau WhatsApp. Isi `BREVO_API_KEY` + `MAIL_FROM` (atau `SMTP_*`) untuk OTP email, dan `FONNTE_TOKEN` (token baru dari dashboard Fonnte) untuk OTP WhatsApp. Tanpa salah satunya, pendaftaran pengguna baru di Railway gagal.
+- Checkout menerima akun yang sudah memverifikasi email atau nomor WhatsApp.
+- File unggahan (QRIS manual, foto produk) disimpan di container dan dapat hilang saat redeploy Railway.
 
 ## Modul ERP
 - Dashboard bisnis dan KPI.

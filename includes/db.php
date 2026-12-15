@@ -63,9 +63,10 @@ function db(): mysqli {
         }
 
         $test->set_charset('utf8mb4');
+        $test->query("SET time_zone = '+07:00'");
         $conn = $test;
         return $conn;
     }
 
-    die('Koneksi database gagal. Periksa host, nama database, user, dan password di config/db.local.php (atau environment variable DB_HOST/DB_NAME/DB_USER/DB_PASS/DB_PORT di Vercel). Detail: ' . htmlspecialchars($lastError));
+    die('Koneksi database gagal. Periksa host, nama database, user, dan password di config/db.local.php (atau environment variable DB_HOST/DB_NAME/DB_USER/DB_PASS/DB_PORT di hosting). Detail: ' . htmlspecialchars($lastError));
 }
