@@ -50,13 +50,12 @@ Tabel utama:
 - `stock_movements`
 - `expenses`
 
-Aplikasi akan mencoba koneksi MySQL/MariaDB XAMPP pada port **3306**, lalu **3307**. Jika database/tabel belum tersedia, aplikasi akan membuat dan memigrasikan struktur yang dibutuhkan secara otomatis. File `database.sql` tetap disertakan bila ingin import manual melalui phpMyAdmin.
+Aplikasi akan mencoba koneksi MySQL/MariaDB XAMPP pada port **3306**, lalu **3307**. Jika database/tabel belum tersedia, aplikasi akan membuat dan memigrasikan struktur yang dibutuhkan secara otomatis.
 
 ## Instalasi Lokal (XAMPP)
 1. Extract folder ini ke `C:\xampp\htdocs\arome_house_php`.
 2. Nyalakan Apache dan MySQL dari XAMPP.
-3. Opsional: buka phpMyAdmin lalu import `database.sql`. Jika dilewati, aplikasi akan membuat database/tabel saat pertama dijalankan.
-4. Buka `http://localhost/arome_house_php/`.
+3. Buka `http://localhost/arome_house_php/`. Aplikasi akan membuat database/tabel saat pertama dijalankan.
 
 Panduan hosting lain: `DEPLOYMENT.md` (shared hosting), `PANDUAN-HOSTING-GRATIS.md` (InfinityFree), `VERCEL.md` (Vercel). Untuk produksi saat ini, gunakan Railway.
 
