@@ -74,6 +74,11 @@ Setelah login sebagai admin, buka `?page=admin` atau klik ikon dashboard pada he
 - Net Operasional pada laporan = pendapatan - expenses tercatat, belum menghitung HPP/COGS secara akuntansi penuh.
 
 
-## Pembaruan tampilan admin (8 Oktober 2026)
+## Pembaruan tampilan (16 Desember 2026)
 
-Sidebar hickory dan kelompok menu mengikuti foto referensi: Pengadaan Barang, Manajemen Penjualan, Produk & Gudang, RAB & Keuangan, serta Master & Pengaturan. Baca `ADMIN_NAVIGATION.md` untuk penggunaan, cakupan halaman Pengguna & Peran, pemblokiran checkout admin, cara reset pelanggan/penjualan, dan batas pengujian.
+Tema hickory sudah diganti. Tampilan sekarang memakai dua tema:
+
+- **Toko online:** tema *iridescent* dengan latar lembut ungu, biru, dan merah muda, teks `#393047`, serta aksen gradasi pastel.
+- **Dashboard admin:** tema hijau tua dengan sidebar `#182b24`, teks `#24352e`, area konten `#f4f6f5`, dan kartu putih.
+
+Kelompok menu admin tetap sama: Pengadaan Barang, Manajemen Penjualan, Produk & Gudang, RAB & Keuangan, serta Master & Pengaturan. Baca `ADMIN_NAVIGATION.md` untuk penggunaan, cakupan halaman Pengguna & Peran, pemblokiran checkout admin, cara reset pelanggan/penjualan, dan batas pengujian.
