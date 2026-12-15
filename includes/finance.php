@@ -78,7 +78,7 @@ function finance_update_order_status(int $id,string $status): void {
         if(!$o)throw new InvalidArgumentException('Pesanan tidak ditemukan.');
         if($o['status']==='Dibatalkan')throw new InvalidArgumentException('Pesanan dibatalkan tidak dapat diaktifkan kembali.');
         if(($o['payment_provider']==='midtrans'||$o['payment_method']!=='COD')&&in_array($status,['Dikemas','Dikirim','Selesai'],true)&&$o['payment_status']!=='paid')throw new InvalidArgumentException('Pembayaran belum lunas. Konfirmasi pembayaran dulu sebelum pesanan dikemas atau dikirim.');
-        if($status==='Dikirim'&&($o['status']!=='Dikirim')&&(trim((string)$o['courier'])===''||trim((string)$o['tracking_number'])===''||!empty($o['tracking_hidden'])))throw new InvalidArgumentException('Isi mitra pengiriman dan nomor resi di menu Tracking sebelum mengubah status ke Dikirim.');
+        if(in_array($status,['Dikirim','Selesai'],true)&&!in_array($o['status'],['Dikirim','Selesai'],true)&&(trim((string)$o['courier'])===''||trim((string)$o['tracking_number'])===''||!empty($o['tracking_hidden'])))throw new InvalidArgumentException('Isi mitra pengiriman dan nomor resi di menu Tracking sebelum mengubah status ke Dikirim atau Selesai.');
         if(!in_array($status,['Diproses','Dikemas','Dikirim','Selesai'],true))throw new InvalidArgumentException('Status tidak valid.');
         $recognized=$o['finance_recognized_at'];
         if(in_array($status,['Dikirim','Selesai'],true)&&!$recognized)$recognized=(new DateTimeImmutable('now',new DateTimeZone('Asia/Jakarta')))->format('Y-m-d');

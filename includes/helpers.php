@@ -39,6 +39,16 @@ function cart_subtotal(): float {
     return $total;
 }
 
+/* Riwayat login (bukti autentikasi untuk UAT). Kegagalan mencatat log tidak boleh menggagalkan login. */
+function record_login_attempt(?int $userId, string $identity, bool $success): void {
+    try {
+        $c=db();
+        $c->query('CREATE TABLE IF NOT EXISTS login_logs (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,user_id INT UNSIGNED NULL,identity VARCHAR(150) NOT NULL DEFAULT \'\',success TINYINT(1) NOT NULL DEFAULT 0,user_agent VARCHAR(255) NOT NULL DEFAULT \'\',ip_address VARCHAR(45) NOT NULL DEFAULT \'\',created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,KEY idx_login_user(user_id),KEY idx_login_time(created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $identity=mb_substr($identity,0,150);$agent=mb_substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,255);$ip=mb_substr((string)($_SERVER['REMOTE_ADDR']??''),0,45);$ok=$success?1:0;
+        $st=$c->prepare('INSERT INTO login_logs(user_id,identity,success,user_agent,ip_address) VALUES(?,?,?,?,?)');
+        $st->bind_param('isiss',$userId,$identity,$ok,$agent,$ip);$st->execute();$st->close();
+    } catch(Throwable $error) { error_log('Login log: '.$error->getMessage()); }
+}
 function courier_partners(): array {
     return ['JNE'=>'https://www.jne.co.id/tracking-package','J&T Express'=>'https://jet.co.id/track','SiCepat'=>'https://www.sicepat.com/checkAwb','AnterAja'=>'https://anteraja.id/tracking','Ninja Xpress'=>'https://www.ninjaxpress.co/id-id/tracking','ID Express'=>'https://idexpress.com/track','Pos Indonesia'=>'https://www.posindonesia.co.id/id/tracking','Lion Parcel'=>'https://lionparcel.com/tracking','GoSend'=>'','Grab Express'=>'','Kurir Toko'=>''];
 }
