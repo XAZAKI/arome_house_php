@@ -76,6 +76,8 @@ function checkout_payment_method(array $input): string {
     if ($type === 'Transfer Bank') {
         $bank=$input['bank']??null;
         if (!in_array($bank,['BCA','BRI','BNI','Mandiri'],true)) throw new InvalidArgumentException('Pilih bank yang tersedia.');
+        $manualGateway=!function_exists('midtrans_ready')||!midtrans_ready();
+        if($settings&&$manualGateway&&empty($settings['banks'][$bank]['number']))throw new InvalidArgumentException('Rekening '.$bank.' belum tersedia. Pilih bank lain atau metode pembayaran lain.');
         return 'Transfer Bank - '.$bank;
     }
     if ($type==='COD') return $type;
