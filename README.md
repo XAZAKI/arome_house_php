@@ -2,6 +2,29 @@
 
 Project ini merupakan hasil penggabungan project `arome_house_php_fix` dengan modul ERP dan database ARÔME HOUSE. Perubahan UI/fix terbaru pada project sumber dipertahankan selama integrasi.
 
+## Hosting Online (Railway + GitHub)
+
+- Repository GitHub: https://github.com/XAZAKI/arome_house_php
+- Aplikasi online berjalan di **Railway**.
+- Railway membangun aplikasi memakai `Dockerfile` (PHP 8.3 + Apache). Apache mengikuti port dari variabel `PORT` milik Railway.
+- Push ke branch utama GitHub akan memicu deploy otomatis di Railway.
+- Folder upload (`assets/images/products/uploads`, `assets/images/payments/uploads`) berada di dalam container. File yang diunggah lewat aplikasi bisa hilang saat redeploy.
+
+### Variabel lingkungan di Railway
+
+File `config/*.local.php` tidak ikut ke GitHub (sudah masuk `.gitignore`). Isi kredensial di Railway lewat tab **Variables**:
+
+| Variabel | Fungsi |
+|----------|--------|
+| `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_PORT` | Koneksi database MySQL/MariaDB |
+| `APP_URL` | Alamat situs online, untuk link reset password |
+| `EMAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_ENCRYPTION`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_FROM_NAME`, `MAIL_REPLY_TO` | Pengiriman email/OTP lewat SMTP |
+| `BREVO_API_KEY` | Pengiriman email lewat Brevo API |
+| `FONNTE_TOKEN` | OTP WhatsApp lewat Fonnte |
+| `MIDTRANS_SANDBOX_SERVER_KEY` | Pembayaran QRIS dinamis Midtrans (sandbox) |
+
+Nilai di `config/*.local.php` (jika ada) mengesampingkan variabel lingkungan.
+
 ## Modul ERP
 - Dashboard bisnis dan KPI.
 - Penjualan / sales order dan perubahan status pesanan.
@@ -29,17 +52,19 @@ Tabel utama:
 
 Aplikasi akan mencoba koneksi MySQL/MariaDB XAMPP pada port **3306**, lalu **3307**. Jika database/tabel belum tersedia, aplikasi akan membuat dan memigrasikan struktur yang dibutuhkan secara otomatis. File `database.sql` tetap disertakan bila ingin import manual melalui phpMyAdmin.
 
-## Instalasi XAMPP
+## Instalasi Lokal (XAMPP)
 1. Extract folder ini ke `C:\xampp\htdocs\arome_house_php`.
 2. Nyalakan Apache dan MySQL dari XAMPP.
 3. Opsional: buka phpMyAdmin lalu import `database.sql`. Jika dilewati, aplikasi akan membuat database/tabel saat pertama dijalankan.
 4. Buka `http://localhost/arome_house_php/`.
 
+Panduan hosting lain: `DEPLOYMENT.md` (shared hosting), `PANDUAN-HOSTING-GRATIS.md` (InfinityFree), `VERCEL.md` (Vercel). Untuk produksi saat ini, gunakan Railway.
+
 ## Login Admin Default
 - Email: `admin@aromehouse.test`
 - Password: `admin123`
 
-Setelah login sebagai admin, buka `?page=admin` atau klik ikon dashboard pada header.
+Setelah login sebagai admin, buka `?page=admin` atau klik ikon dashboard pada header. Segera ganti password setelah login pertama.
 
 ## Catatan
 - Checkout tersimpan ke `orders` dan `order_items`.
