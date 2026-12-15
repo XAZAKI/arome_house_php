@@ -6,3 +6,4 @@
 /config/db.local.php
 
 .vercel
+/tests/.test-sessions/
