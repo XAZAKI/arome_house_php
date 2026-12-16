@@ -17,3 +17,7 @@
 .voucher-box p{margin:0;overflow-wrap:anywhere}
 
 .option[hidden]{display:none!important}
+
+#ongkir-results{display:grid;gap:.4rem}
+.ongkir-result{text-align:left;white-space:normal}
+#manual-shipping[hidden]{display:none!important}

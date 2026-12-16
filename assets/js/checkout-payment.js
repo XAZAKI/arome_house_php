@@ -26,7 +26,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const province = form.querySelector('[name="province"]');
   const filterShipping = () => {
-    const radios = [...form.querySelectorAll('[name="shipping_method"]')];
+    const manual = document.getElementById('manual-shipping');
+    if (manual && manual.hidden) return;
+    const radios = [...(manual || form).querySelectorAll('[name="shipping_method"]')];
     radios.forEach(radio => {
       const list = radio.dataset.provinces ? radio.dataset.provinces.split(',') : [];
       const ok = !province.value || !list.length || list.includes(province.value);
