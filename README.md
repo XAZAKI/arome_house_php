@@ -91,7 +91,8 @@ Setelah login sebagai admin, buka `?page=admin` atau klik ikon dashboard pada he
 - Checkout mengurangi stok dan membuat catatan `stock_movements`.
 - Status order yang diubah admin akan tampil pada tracking customer.
 - Produk dari ERP dan katalog website memakai sumber data `products` yang sama.
-- Net Operasional pada laporan = pendapatan - expenses tercatat, belum menghitung HPP/COGS secara akuntansi penuh.
+- Laporan Laba Rugi menghitung HPP per item (jumlah x `order_items.cost_at_purchase`, disalin dari `products.cost_price` saat checkout). Laba kotor = pendapatan - HPP; laba bersih = laba kotor - pengeluaran tercatat.
+- Ini belum akuntansi penuh: harga modal memakai harga PO terakhir (bukan FIFO/rata-rata), tanpa jurnal akuntansi. Detail: `FINANCE_REPORT.md`.
 
 
 ## Pembaruan tampilan (16 Desember 2026)
