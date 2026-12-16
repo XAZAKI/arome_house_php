@@ -52,7 +52,7 @@ function finance_sync_order(PDO $pdo,int $id): void {
     finance_query('UPDATE orders SET finance_recognized_at=? WHERE id=?',[$date,$id],$pdo);
     $insert='INSERT INTO finance_records(record_date,description,category,type,amount,source_key,order_id) VALUES(?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE record_date=VALUES(record_date),description=VALUES(description),category=VALUES(category),type=VALUES(type),amount=VALUES(amount)';
     $sources=['order:'.$id.':sales'];
-    finance_query($insert,[$date,'Penjualan '.$o['order_code'],'Penjualan','income',$o['subtotal'],'order:'.$id.':sales',$id],$pdo);
+    finance_query($insert,[$date,'Penjualan '.$o['order_code'],'Penjualan','income',max(0,(float)$o['subtotal']-(float)($o['discount_amount']??0)),'order:'.$id.':sales',$id],$pdo);
     if((float)$o['shipping_cost']!=0){$sources[]='order:'.$id.':shipping';finance_query($insert,[$date,'Ongkir pelanggan '.$o['order_code'],'Pendapatan Ongkir','income',$o['shipping_cost'],'order:'.$id.':shipping',$id],$pdo);}
     $items=finance_query('SELECT id,product_name,cost_at_purchase,CASE WHEN qty>0 THEN qty ELSE quantity END units FROM order_items WHERE order_id=? ORDER BY id',[$id],$pdo)->fetchAll();
     foreach($items as $item){$key='order:'.$id.':item:'.$item['id'];$sources[]=$key;$amount=$item['cost_at_purchase']===null?null:round((float)$item['cost_at_purchase']*(int)$item['units'],2);finance_query($insert,[$date,'HPP '.$o['order_code'].' · '.$item['product_name'],'HPP','cogs',$amount,$key,$id],$pdo);}
