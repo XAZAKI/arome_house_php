@@ -5,7 +5,7 @@ function payment_defaults(): array {
         'transfer_instructions'=>'Transfer sesuai total pesanan. Hubungi toko untuk konfirmasi rekening sebelum membayar. Kirim bukti transfer beserta nomor pesanan melalui halaman Kontak.',
         'cod_instructions'=>'Siapkan uang sesuai total pesanan dan bayar kepada kurir saat paket diterima. Layanan mengikuti area dan ketentuan kurir.',
         'qris_instructions'=>'Pindai QRIS melalui aplikasi pembayaran, masukkan total pesanan, lalu periksa nama merchant sebelum membayar. Simpan bukti pembayaran dan konfirmasikan kepada toko.',
-        'deadline_hours'=>24,'qris_image'=>''];
+        'deadline_hours'=>24,'qris_image'=>'','qris_payload'=>''];
 }
 function payment_settings(): array {
     return $GLOBALS['paymentSettings'] ?? payment_defaults();
@@ -47,6 +47,9 @@ function validate_qris_settings(array $input,string $image,array $current,bool $
     if(!is_string($text)||trim($text)===''||mb_strlen(trim($text))>2000)throw new InvalidArgumentException('Isi instruksi QRIS, maksimal 2.000 karakter.');
     $settings['qris_instructions']=trim($text);
     $settings['qris_image']=$image;
+    $payload=preg_replace('/\s+/','',(string)($input['qris_payload']??$current['qris_payload']??''));
+    if($payload!==''&&!qris_payload_valid($payload))throw new InvalidArgumentException('Kode QRIS tidak valid. Salin seluruh teks hasil pindai QR (diawali 000201, diakhiri 4 karakter CRC).');
+    $settings['qris_payload']=$payload;
     $settings['qris_enabled']=$uploaded||isset($input['qris_enabled']);
     if($settings['qris_enabled']&&(!$image||!is_file(__DIR__.'/../'.$image)))throw new InvalidArgumentException('Pilih gambar QRIS toko, lalu klik Unggah & Aktifkan QRIS.');
     if(!$settings['qris_enabled']&&!$settings['transfer_enabled']&&!$settings['cod_enabled'])throw new InvalidArgumentException('Aktifkan minimal satu metode pembayaran.');
@@ -80,6 +83,7 @@ function handle_payment_settings(): never {
                 if($current['qris_enabled'])$input['qris_enabled']='1';else unset($input['qris_enabled']);
             }
             $settings=validate_payment_settings($input,$image);
+            $settings['qris_payload']=(string)($current['qris_payload']??'');
         }
         $json=json_encode($settings,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
         $st=db()->prepare('INSERT INTO payment_settings(id,settings_json) VALUES(1,?) ON DUPLICATE KEY UPDATE settings_json=VALUES(settings_json)');

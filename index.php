@@ -44,6 +44,7 @@ ensure_store_promotions();
 db()->query('CREATE TABLE IF NOT EXISTS auth_password_resets (user_id INT UNSIGNED PRIMARY KEY, token_hash CHAR(64) NOT NULL UNIQUE, expires_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 ensure_hero_ads_schema();
 require_once __DIR__.'/includes/vouchers.php';
+require_once __DIR__.'/includes/qris-dynamic.php';
 ensure_voucher_schema();
 $products = load_products();
 
