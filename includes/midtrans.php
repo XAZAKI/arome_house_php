@@ -57,6 +57,7 @@ function midtrans_request(string $method,string $path,?array $payload=null): arr
     $data=json_decode($body,true);
     if(!is_array($data))throw new RuntimeException('Respons pembayaran tidak valid.');
     if($method==='GET'&&($http===404||($data['status_code']??'')==='404'))return [];
+    if($http>=400||!in_array((string)($data['status_code']??''),['200','201','202'],true)){error_log('AROME Midtrans '.(midtrans_is_production()?'production':'sandbox').' '.$method.' '.preg_replace('/[^A-Za-z0-9_\/-]/','',$path).' http='.$http.' status_code='.(string)($data['status_code']??'').' message='.substr((string)($data['status_message']??$data['error_messages'][0]??''),0,200));}
     if($http>=400||!in_array((string)($data['status_code']??''),['200','201','202'],true))throw new RuntimeException('Layanan pembayaran belum dapat memproses transaksi.');
     return $data;
 }
