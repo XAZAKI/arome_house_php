@@ -2,9 +2,9 @@
 function payment_defaults(): array {
     return ['transfer_enabled'=>false,'cod_enabled'=>true,'qris_enabled'=>false,'transfer_unique_enabled'=>true,
         'banks'=>array_fill_keys(['BCA','BRI','BNI','Mandiri'], ['number'=>'','owner'=>'']),
-        'transfer_instructions'=>'Transfer sesuai total pesanan. Hubungi toko untuk konfirmasi rekening sebelum membayar. Kirim bukti transfer beserta nomor pesanan melalui halaman Kontak.',
+        'transfer_instructions'=>'Transfer sesuai total pesanan. Hubungi toko untuk konfirmasi rekening sebelum membayar. Kirim nomor pesanan melalui halaman Kontak.',
         'cod_instructions'=>'Siapkan uang sesuai total pesanan dan bayar kepada kurir saat paket diterima. Layanan mengikuti area dan ketentuan kurir.',
-        'qris_instructions'=>'Pindai QRIS melalui aplikasi pembayaran, masukkan total pesanan, lalu periksa nama merchant sebelum membayar. Simpan bukti pembayaran dan konfirmasikan kepada toko.',
+        'qris_instructions'=>'Pindai QRIS melalui aplikasi pembayaran, masukkan total pesanan, lalu periksa nama merchant sebelum membayar. Setelah membayar, konfirmasikan nomor pesanan kepada toko.',
         'deadline_hours'=>24,'qris_image'=>'','qris_payload'=>''];
 }
 function payment_settings(): array {

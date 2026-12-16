@@ -121,7 +121,6 @@ if($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['admin
 if($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action'] ?? '',['admin_collection_save','admin_collection_delete'],true))handle_collection_action($_POST['action']);
 if($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action'] ?? '',['admin_order_delete','admin_customer_save','admin_tracking_save','admin_tracking_delete'],true))handle_admin_management($_POST['action']);
 if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='admin_manual_payment_confirm')handle_manual_payment_confirm();
-if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='payment_proof_upload')handle_payment_proof_upload();
 if($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['uat_export']) && is_string($_GET['uat_export'])) { require_once __DIR__.'/includes/uat-export.php'; handle_uat_export($_GET['uat_export']); }
 if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='newsletter_subscribe') {
     $email=is_string($_POST['email'] ?? null)?strtolower(trim($_POST['email'])):'';
