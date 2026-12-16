@@ -21,6 +21,8 @@ ensure_compliance_schema();
 require_once __DIR__.'/includes/shipping-zones.php';
 ensure_shipping_zone_schema();
 require_once __DIR__.'/includes/ongkir.php';
+require_once __DIR__.'/includes/uat-export.php';
+if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['add_cart','add_cart_checkout','update_cart','remove_cart','checkout','login'], true)) { $keepCart = ($_POST['action']==='login'); register_shutdown_function(static fn() => save_cart_snapshot($keepCart)); }
 ensure_ongkir_schema();
 if ($_SERVER['REQUEST_METHOD']==='GET' && is_string($_GET['ongkir_ajax']??null)) handle_ongkir_ajax($_GET['ongkir_ajax']);
 if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['admin_ongkir_save','admin_ongkir_weights'], true)) handle_ongkir_admin();
