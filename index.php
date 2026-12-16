@@ -18,6 +18,8 @@ seed_products_if_empty();
 require_once __DIR__ . '/includes/data.php';
 require_once __DIR__ . '/includes/erp-compliance.php';
 ensure_compliance_schema();
+require_once __DIR__.'/includes/shipping-zones.php';
+ensure_shipping_zone_schema();
 $shippingMethods=active_shipping_methods();
 $shippingEta=active_shipping_etas();
 require_once __DIR__ . '/includes/hero-ads.php';
@@ -400,6 +402,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $address = trim($_POST['address'] ?? '');
         if (!is_string($shipping) || !isset($shippingMethods[$shipping])) { flash('error','Pilih metode pengiriman yang tersedia.'); redirect('?page=checkout'); }
 
+        $province = is_string($_POST['province'] ?? null) ? $_POST['province'] : '';
+        if (!in_array($province, province_list(), true)) { flash('error','Pilih provinsi tujuan.'); redirect('?page=checkout'); }
+        if (!shipping_zone_covers(active_shipping_provinces()[$shipping] ?? [], $province)) { flash('error','Metode pengiriman tersebut tidak melayani provinsi tujuan.'); redirect('?page=checkout'); }
+
         if ($address === '') {
             flash('error', 'Alamat pengiriman wajib diisi.');
             redirect('?page=checkout');
@@ -457,6 +463,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$stmt->execute()) throw new Exception($stmt->error);
             $orderDbId = $stmt->insert_id;
             $stmt->close();
+            $ps=$conn->prepare('UPDATE orders SET shipping_province=? WHERE id=?');
+            $ps->bind_param('si',$province,$orderDbId);
+            if(!$ps->execute())throw new RuntimeException('Provinsi gagal disimpan.');$ps->close();
             if($voucherCode!==null) {
                 $vs=$conn->prepare('UPDATE orders SET voucher_code=?,discount_amount=? WHERE id=?');
                 $vs->bind_param('sdi',$voucherCode,$discount,$orderDbId);
