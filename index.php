@@ -20,6 +20,10 @@ require_once __DIR__ . '/includes/erp-compliance.php';
 ensure_compliance_schema();
 require_once __DIR__.'/includes/shipping-zones.php';
 ensure_shipping_zone_schema();
+require_once __DIR__.'/includes/ongkir.php';
+ensure_ongkir_schema();
+if ($_SERVER['REQUEST_METHOD']==='GET' && is_string($_GET['ongkir_ajax']??null)) handle_ongkir_ajax($_GET['ongkir_ajax']);
+if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['admin_ongkir_save','admin_ongkir_weights'], true)) handle_ongkir_admin();
 $shippingMethods=active_shipping_methods();
 $shippingEta=active_shipping_etas();
 require_once __DIR__ . '/includes/hero-ads.php';
@@ -390,6 +394,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('error', 'Silakan login terlebih dahulu untuk checkout.');
             redirect('?page=login');
         }
+        if (!is_admin() && !customer_contact_verified()) { flash('error','Verifikasi email atau nomor WhatsApp Anda terlebih dahulu sebelum checkout.'); redirect('?page=account'); }
 
         if (empty($_SESSION['cart'])) {
             flash('error', 'Keranjang masih kosong.');
@@ -400,12 +405,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         catch (InvalidArgumentException $error) { flash('error',$error->getMessage()); redirect('?page=checkout'); }
         $shipping = is_string($_POST['shipping_method'] ?? null) ? $_POST['shipping_method'] : '';
         $address = trim($_POST['address'] ?? '');
-        if (!is_string($shipping) || !isset($shippingMethods[$shipping])) { flash('error','Pilih metode pengiriman yang tersedia.'); redirect('?page=checkout'); }
-
-        $province = is_string($_POST['province'] ?? null) ? $_POST['province'] : '';
-        if (!in_array($province, province_list(), true)) { flash('error','Pilih provinsi tujuan.'); redirect('?page=checkout'); }
-        if (!shipping_zone_covers(active_shipping_provinces()[$shipping] ?? [], $province)) { flash('error','Metode pengiriman tersebut tidak melayani provinsi tujuan.'); redirect('?page=checkout'); }
-
+        $apiQuote = null; $apiDest = null; $province = is_string($_POST['province'] ?? null) ? $_POST['province'] : '';
+        $destinationId = (int)($_POST['destination_id'] ?? 0);
+        if (ongkir_enabled() && $destinationId > 0) {
+            $quotes = ongkir_quotes($destinationId, ongkir_cart_weight($_SESSION['cart'] ?? []));
+            if ($quotes) {
+                if (!is_string($shipping) || !isset($quotes[$shipping])) { flash('error','Pilih kurir dan layanan pengiriman.'); redirect('?page=checkout'); }
+                $apiQuote = $quotes[$shipping]; $apiDest = $_SESSION['ongkir_dest'][$destinationId] ?? null;
+                if (!$apiDest) { flash('error','Pilih ulang lokasi tujuan.'); redirect('?page=checkout'); }
+                $shipping = $apiQuote['name']; $province = mb_substr($apiDest['province'], 0, 60); foreach (province_list() as $p) if (strcasecmp($p, $province) === 0) $province = $p;
+            }
+        } elseif (ongkir_enabled() && is_string($shipping) && str_starts_with($shipping, 'api:')) {
+            flash('error','Pilih lokasi tujuan dari hasil pencarian.'); redirect('?page=checkout');
+        }
+        if (!$apiQuote) {
+            if (ongkir_enabled() && $destinationId < 1 && empty($_SESSION['ongkir_fallback'])) { flash('error','Pilih lokasi tujuan dari hasil pencarian.'); redirect('?page=checkout'); }
+            if (!is_string($shipping) || !isset($shippingMethods[$shipping])) { flash('error','Pilih metode pengiriman yang tersedia.'); redirect('?page=checkout'); }
+            if (!in_array($province, province_list(), true)) { flash('error','Pilih provinsi tujuan.'); redirect('?page=checkout'); }
+            if (!shipping_zone_covers(active_shipping_provinces()[$shipping] ?? [], $province)) { flash('error','Metode pengiriman tersebut tidak melayani provinsi tujuan.'); redirect('?page=checkout'); }
+        }
         if ($address === '') {
             flash('error', 'Alamat pengiriman wajib diisi.');
             redirect('?page=checkout');
@@ -422,7 +440,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $recipientPhone = mb_substr((string)($_SESSION['user']['phone'] ?? ''), 0, 30);
 
         $subtotal = cart_subtotal();
-        $shippingCost = shipping_cost($shipping);
+        if ($apiDest) { $district = $apiDest['district'] !== '' ? mb_substr($apiDest['district'],0,100) : $district; $city = $apiDest['city'] !== '' ? mb_substr($apiDest['city'],0,100) : $city; if (preg_match('/^[0-9]{5}$/D',$apiDest['zip'])) $postalCode = $apiDest['zip']; }
+        $shippingCost = $apiQuote ? $apiQuote['cost'] : shipping_cost($shipping);
         $grandTotal = $subtotal + $shippingCost;
 
         $orderCode = 'AH-' . date('YmdHis') . '-' . random_int(10,99);

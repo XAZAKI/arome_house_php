@@ -125,7 +125,7 @@ $recent = qall("SELECT o.*,u.name customer FROM orders o LEFT JOIN users u ON u.
 <?php include __DIR__.'/admin-profile.php'; ?>
 <?php elseif ($tab === 'ads'): include __DIR__.'/admin-ads.php'; ?>
 <?php elseif ($tab === 'payments'): include __DIR__.'/admin-payments.php'; ?>
-<?php elseif ($tab === 'shipping'): include __DIR__.'/admin-shipping.php'; ?>
+<?php elseif ($tab === 'shipping'): include __DIR__.'/admin-shipping.php'; include __DIR__.'/admin-ongkir.php'; ?>
 <?php elseif ($tab === 'vouchers'): include __DIR__.'/admin-vouchers.php'; ?>
 <?php elseif ($tab === 'returns'): include __DIR__.'/admin-returns.php'; ?>
 <?php elseif ($tab === 'website'): include __DIR__.'/admin-website.php'; ?>
