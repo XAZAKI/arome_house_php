@@ -14,6 +14,7 @@
         <small><?= e($product['gender']) ?> · <?= e($product['category']) ?></small>
         <h3><a href="?page=product&id=<?= $id ?>"><?= e($product['name']) ?></a></h3>
         <p class="notes"><?= e($product['notes']) ?></p>
+        <p class="product-rating"><?php if(!empty($product['reviews'])): ?><span aria-hidden="true">&#9733;</span> <?= e(number_format((float)$product['rating'],1)) ?> <small>(<?= (int)$product['reviews'] ?> ulasan)</small><?php else: ?><small>&#9734; Belum ada ulasan</small><?php endif; ?></p>
         <div class="price-row">
             <strong><?= rupiah($product['price']) ?></strong>
             <del><?= rupiah($product['old_price']) ?></del>
