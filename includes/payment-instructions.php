@@ -9,7 +9,7 @@ if(isset($instructionOrder)&&($instructionOrder['payment_provider']??'manual')==
     include __DIR__.'/midtrans-instructions.php';return;
 }
 if(!isset($instructionOrder)&&($instructionSettings['gateway_provider']??'')==='midtrans'&&$instructionKey!=='cod') {
-    ?><div class="payment-instructions"><p class="payment-sandbox-notice"><strong>Sandbox Midtrans</strong> — pembayaran simulasi.</p><ol class="payment-guide-steps"><li>Pilih metode pembayaran, lalu klik <strong>Buat Pesanan</strong>.</li><li>Buka <strong>Pesanan Saya</strong> untuk melihat <?= $instructionKey==='qris'?'QRIS dinamis':'nomor Virtual Account atau tagihan Mandiri' ?> khusus pesanan Anda.</li><li>Nominal sudah ditentukan sesuai total produk dan ongkir. Selesaikan pembayaran melalui simulator Midtrans.</li><li>Status pembayaran diperbarui setelah Midtrans mengonfirmasi transaksi.</li></ol></div><?php return;
+    ?><div class="payment-instructions"><?php if(!midtrans_is_production()): ?><p class="payment-sandbox-notice"><strong>Sandbox Midtrans</strong> — pembayaran simulasi.</p><?php endif; ?><ol class="payment-guide-steps"><li>Pilih metode pembayaran, lalu klik <strong>Buat Pesanan</strong>.</li><li>Buka <strong>Pesanan Saya</strong> untuk melihat <?= $instructionKey==='qris'?'QRIS dinamis':'nomor Virtual Account atau tagihan Mandiri' ?> khusus pesanan Anda.</li><li>Nominal sudah ditentukan sesuai total produk dan ongkir. Selesaikan pembayaran melalui simulator Midtrans.</li><li>Status pembayaran diperbarui setelah Midtrans mengonfirmasi transaksi.</li></ol></div><?php return;
 }
 ?>
 <div class="payment-instructions">

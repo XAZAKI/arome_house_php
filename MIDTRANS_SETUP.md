@@ -19,7 +19,7 @@ Webhook memverifikasi signature SHA-512, mengambil status terbaru dari API Midtr
 ### Penyimpanan dan pemulihan
 
 - `config/` dilindungi `.htaccess`; key lokal diabaikan Git. Jangan publikasikan key atau mengubah proteksi direktori.
-- Endpoint/API dipatok ke sandbox; tidak ada mode pembayaran produksi pada implementasi ini.
+- Mode production didukung: isi Server Key berawalan `Mid-server-` (sandbox: `SB-Mid-server-`). Endpoint dipilih otomatis dari awalan key.
 - Key dibaca dari server; tidak dikirim ke browser atau disimpan di detail pesanan.
 - Nomor transaksi memakai nomor pesanan yang tetap. Setelah timeout, sistem mencari transaksi yang sama sebelum membuat charge lagi.
 - Jika layanan pembayaran gagal, pesanan tetap tersimpan dan Siapkan pembayaran dapat dicoba kembali.
