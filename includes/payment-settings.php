@@ -10,13 +10,37 @@ function payment_defaults(): array {
 function payment_settings(): array {
     return $GLOBALS['paymentSettings'] ?? payment_defaults();
 }
+/* Disk server (mis. Railway) kosong lagi setiap deploy, jadi salinan gambar QRIS disimpan di database. */
+function store_payment_file(string $path): void {
+    $data=file_get_contents(__DIR__.'/../'.$path);
+    $st=db()->prepare('INSERT IGNORE INTO payment_files(path,data) VALUES(?,?)');
+    $st->bind_param('ss',$path,$data);
+    if($data===false||!$st->execute())throw new RuntimeException('Gambar QRIS gagal disimpan.');
+    $st->close();
+}
+function restore_payment_files(string $current): void {
+    $c=db();
+    $c->query('CREATE TABLE IF NOT EXISTS payment_files (path VARCHAR(160) PRIMARY KEY, data LONGBLOB NOT NULL) ENGINE=InnoDB');
+    $result=$c->query('SELECT path FROM payment_files');
+    $stored=$result?array_column($result->fetch_all(MYSQLI_ASSOC),'path'):[];
+    foreach($stored as $path) {
+        $file=__DIR__.'/../'.$path;
+        if(!preg_match('#^assets/images/payments/uploads/qris_[a-f0-9]{32}\.(png|jpg|webp)$#D',$path)||is_file($file))continue;
+        $st=$c->prepare('SELECT data FROM payment_files WHERE path=?');$st->bind_param('s',$path);$st->execute();
+        $row=$st->get_result()->fetch_assoc();$st->close();
+        if($row){if(!is_dir(dirname($file)))@mkdir(dirname($file),0775,true);@file_put_contents($file,$row['data']);}
+    }
+    if($current!==''&&!in_array($current,$stored,true)&&is_file(__DIR__.'/../'.$current))store_payment_file($current);
+}
 function load_payment_settings(): array {
     $c=db();
     if (!$c->query('CREATE TABLE IF NOT EXISTS payment_settings (id TINYINT PRIMARY KEY, settings_json LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4') ||
         !$c->query('CREATE TABLE IF NOT EXISTS order_payment_instructions (order_id INT UNSIGNED PRIMARY KEY, settings_json LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4') ||
         !$c->query('CREATE TABLE IF NOT EXISTS transfer_payment_reservations (bank VARCHAR(20) NOT NULL, payable_total DECIMAL(12,2) NOT NULL, order_id INT UNSIGNED NOT NULL UNIQUE, unique_code SMALLINT UNSIGNED NOT NULL, expires_at DATETIME NOT NULL, PRIMARY KEY(bank,payable_total), KEY idx_transfer_expires(expires_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4')) throw new RuntimeException('Pengaturan pembayaran gagal dimuat.');
     $row=$c->query('SELECT settings_json FROM payment_settings WHERE id=1')->fetch_assoc();
-    return array_replace(payment_defaults(), json_decode($row['settings_json']??'{}',true)?:[]);
+    $settings=array_replace(payment_defaults(), json_decode($row['settings_json']??'{}',true)?:[]);
+    restore_payment_files((string)$settings['qris_image']);
+    return $settings;
 }
 function validate_payment_settings(array $input, string $image): array {
     $settings=payment_defaults();
@@ -72,6 +96,7 @@ function handle_payment_settings(): never {
             if(!is_writable($dir))throw new RuntimeException('Folder QRIS tidak dapat ditulis. Periksa permission folder uploads.');
             $uploaded='assets/images/payments/uploads/qris_'.bin2hex(random_bytes(16)).'.'.$types[$mime];
             if(!@move_uploaded_file($file['tmp_name'],__DIR__.'/../'.$uploaded))throw new RuntimeException('QRIS gagal diunggah. Periksa permission folder uploads.');
+            store_payment_file($uploaded);
             $image=$uploaded;
         }
         if(($_POST['action']??'')==='admin_qris_save') {
