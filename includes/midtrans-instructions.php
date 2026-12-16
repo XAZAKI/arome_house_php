@@ -4,7 +4,7 @@ $gatewayState=$instructionOrder['payment_status']??'pending';
 $gatewayLabels=['pending'=>'Menunggu pembayaran','paid'=>'Pembayaran berhasil','expired'=>'Pembayaran kedaluwarsa','failed'=>'Pembayaran gagal / dibatalkan','refunded'=>'Pengembalian dana'];
 ?>
 <div class="payment-instructions gateway-instructions" data-gateway-order="<?= (int)$instructionOrder['id'] ?>" data-gateway-status="<?= e($gatewayState) ?>">
-<p class="payment-sandbox-notice"><strong>Mode uji Sandbox</strong> — gunakan simulator Midtrans, tanpa pembayaran uang sungguhan.</p>
+<?php if(!midtrans_is_production()): ?><p class="payment-sandbox-notice"><strong>Mode uji Sandbox</strong> — gunakan simulator Midtrans, tanpa pembayaran uang sungguhan.</p><?php endif; ?>
 <p>Status: <strong data-gateway-status-label><?= e($gatewayLabels[$gatewayState]??'Menunggu pembayaran') ?></strong></p>
 <p>Nomor pesanan: <strong><?= e($instructionOrder['order_code']) ?></strong><br>Total pembayaran: <strong><?= rupiah(order_payment_total($instructionOrder)) ?></strong></p>
 <?php if($gatewayState==='pending'&&$instructionOrder['status']!=='Dibatalkan'): ?>

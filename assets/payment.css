@@ -9,3 +9,9 @@
 .payment-bank-code{display:block;color:#887492;font-size:10px;font-weight:400;margin-top:3px}.payment-unique-notice{padding:12px;border-radius:8px;background:#eee8f5;font-size:12px;line-height:1.8}.payment-summary>[data-transfer-unique-notice][hidden]{display:none!important}.customer-order-footer>div>small{display:block;font-size:10px;color:#887492;margin-top:5px}
 .payment-guide-steps{padding-left:20px;text-align:left;font-size:12px;line-height:1.9}.payment-guide-steps li{margin-bottom:10px}.payment-instruction-text>strong{font-size:12px}
 .payment-sandbox-notice{padding:12px;border:1px solid #ead6aa;border-radius:8px;background:#fff8e8;color:#795b23;font-size:12px;line-height:1.7}
+
+.voucher-box{display:grid;gap:.4rem;min-width:0}
+.voucher-box .voucher-row{display:flex;gap:.5rem;min-width:0}
+.voucher-box input{flex:1 1 auto;min-width:0;width:100%}
+.voucher-box .btn{flex:0 0 auto;white-space:nowrap}
+.voucher-box p{margin:0;overflow-wrap:anywhere}

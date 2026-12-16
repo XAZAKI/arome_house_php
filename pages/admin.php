@@ -25,6 +25,7 @@ $allModules = [
         'orders'=>['label'=>'Pesanan Masuk','icon'=>'box','url'=>'?page=admin&tab=orders'],
         'tracking'=>['label'=>'Tracking Pengiriman','icon'=>'truck','url'=>'?page=admin&tab=tracking'],
         'shipping'=>['label'=>'Zona & Biaya Pengiriman','icon'=>'truck','url'=>'?page=admin&tab=shipping'],
+        'vouchers'=>['label'=>'Kode Voucher','icon'=>'chart','url'=>'?page=admin&tab=vouchers'],
         'returns'=>['label'=>'Retur & Penukaran','icon'=>'arrows','url'=>'?page=admin&tab=returns'],
         'customers'=>['label'=>'Data Pelanggan','icon'=>'users','url'=>'?page=admin&tab=customers']]],
     'products'=>['label'=>'Produk & Gudang','icon'=>'box','description'=>'Katalog, inventory, dan pergerakan stok.','owner_only'=>false,'items'=>[
@@ -65,7 +66,7 @@ foreach ($allModules as $key => $module) {
 $nav=['overview'=>'Dashboard'];$activeModule=null;
 foreach($modules as $key=>$module)foreach($module['items'] as $itemKey=>$item)$nav[$itemKey]=$item['label'];
 $ownerOnlyTabs = ['reports','finance','budget','budget_report','users','reset','payments'];
-if(!is_string($tab)||!in_array($tab,['overview','orders','customers','reports','products','categories','inventory','purchases','suppliers','finance','budget','budget_report','users','reset','ads','profile','tracking','shipping','returns','collections','payments','website'],true))$tab='overview';
+if(!is_string($tab)||!in_array($tab,['overview','orders','customers','reports','products','categories','inventory','purchases','suppliers','finance','budget','budget_report','users','reset','ads','profile','tracking','shipping','returns','collections','payments','website','vouchers'],true))$tab='overview';
 if(in_array($tab,$ownerOnlyTabs,true) && !is_owner()) { flash('error','Halaman ini hanya dapat diakses oleh pemilik toko.'); $tab='overview'; }
 $view=$_GET['view']??'summary';if(!in_array($view,['summary','movements','adjustment'],true))$view='summary';
 $activeItem=$tab;
@@ -125,6 +126,7 @@ $recent = qall("SELECT o.*,u.name customer FROM orders o LEFT JOIN users u ON u.
 <?php elseif ($tab === 'ads'): include __DIR__.'/admin-ads.php'; ?>
 <?php elseif ($tab === 'payments'): include __DIR__.'/admin-payments.php'; ?>
 <?php elseif ($tab === 'shipping'): include __DIR__.'/admin-shipping.php'; ?>
+<?php elseif ($tab === 'vouchers'): include __DIR__.'/admin-vouchers.php'; ?>
 <?php elseif ($tab === 'returns'): include __DIR__.'/admin-returns.php'; ?>
 <?php elseif ($tab === 'website'): include __DIR__.'/admin-website.php'; ?>
 <?php elseif ($tab === 'categories'): include __DIR__.'/admin-categories.php'; ?>

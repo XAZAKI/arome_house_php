@@ -55,7 +55,7 @@ function handle_order_status_update(): never {
         try{
             $st=db()->prepare('SELECT * FROM orders WHERE id=? FOR UPDATE');$st->bind_param('i',$id);$st->execute();$order=$st->get_result()->fetch_assoc();$st->close();
             if(!$order)throw new InvalidArgumentException('Pesanan tidak ditemukan.');
-            if(($order['payment_provider']??'manual')==='midtrans'&&in_array($status,['Dikemas','Dikirim','Selesai'],true)&&$order['payment_status']!=='paid')throw new InvalidArgumentException('Pembayaran belum berhasil. Pesanan belum dapat diproses atau dikirim.');
+            if((($order['payment_provider']??'manual')==='midtrans'||($order['payment_method']??'')!=='COD')&&in_array($status,['Dikemas','Dikirim','Selesai'],true)&&$order['payment_status']!=='paid')throw new InvalidArgumentException('Pembayaran belum berhasil. Pesanan belum dapat diproses atau dikirim.');
             if($order['status']==='Dibatalkan'&&$status!=='Dibatalkan')throw new InvalidArgumentException('Pesanan yang dibatalkan tidak dapat diaktifkan kembali. Buat pesanan baru.');
             if($status==='Dibatalkan'&&$order['status']!=='Dibatalkan')cancel_customer_order($id,(int)$order['user_id'],'Dibatalkan oleh toko');
             else{$st=db()->prepare('UPDATE orders SET status=? WHERE id=?');$st->bind_param('si',$status,$id);if(!$st->execute())throw new RuntimeException('Status gagal disimpan.');$st->close();}

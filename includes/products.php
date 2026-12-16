@@ -253,7 +253,15 @@ function ensure_order_schema(): void {
             'shipping_method' => "VARCHAR(100) NOT NULL DEFAULT ''",
             'address' => "TEXT NULL",
             'status' => "VARCHAR(40) NOT NULL DEFAULT 'Diproses'",
-            'created_at' => "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP"
+            'created_at' => "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP",
+            'recipient_name' => "VARCHAR(100) NOT NULL DEFAULT ''",
+            'recipient_phone' => "VARCHAR(30) NOT NULL DEFAULT ''",
+            'shipping_district' => "VARCHAR(100) NOT NULL DEFAULT ''",
+            'shipping_city' => "VARCHAR(100) NOT NULL DEFAULT ''",
+            'shipping_postal_code' => "VARCHAR(10) NOT NULL DEFAULT ''",
+            'shipping_note' => "VARCHAR(255) NOT NULL DEFAULT ''",
+            'payment_proof' => "VARCHAR(255) DEFAULT NULL",
+            'payment_proof_at' => "DATETIME DEFAULT NULL"
         ],
         'order_items' => [
             'qty' => 'INT UNSIGNED NOT NULL DEFAULT 1',

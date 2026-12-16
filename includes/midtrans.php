@@ -11,7 +11,14 @@ function midtrans_config(): array {
 }
 function midtrans_ready(): bool {
     $config=midtrans_config();
-    return !empty($config['enabled'])&&is_string($config['server_key'])&&str_starts_with($config['server_key'],'SB-Mid-server-');
+    return !empty($config['enabled'])&&is_string($config['server_key'])&&(str_starts_with($config['server_key'],'SB-Mid-server-')||str_starts_with($config['server_key'],'Mid-server-'));
+}
+function midtrans_is_production(): bool {
+    $key=midtrans_config()['server_key']??'';
+    return is_string($key)&&str_starts_with($key,'Mid-server-');
+}
+function midtrans_api_host(): string {
+    return midtrans_is_production()?'api.midtrans.com':'api.sandbox.midtrans.com';
 }
 function midtrans_effective_settings(array $settings): array {
     if(midtrans_ready()) {
@@ -41,7 +48,7 @@ function midtrans_payload(array $order,array $buyer): array {
 }
 function midtrans_request(string $method,string $path,?array $payload=null): array {
     if(!midtrans_ready())throw new RuntimeException('Sandbox Midtrans belum dikonfigurasi.');
-    $config=midtrans_config();$curl=curl_init('https://api.sandbox.midtrans.com/v2/'.$path);
+    $config=midtrans_config();$curl=curl_init('https://'.midtrans_api_host().'/v2/'.$path);
     curl_setopt_array($curl,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>15,
         CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/json'],CURLOPT_USERPWD=>$config['server_key'].':']);
     if($payload!==null)curl_setopt($curl,CURLOPT_POSTFIELDS,json_encode($payload,JSON_THROW_ON_ERROR));
@@ -135,7 +142,7 @@ function midtrans_qr_url(array $details): string {
     foreach($details['actions']??[] as $action) {
         $url=$action['url']??'';$parts=parse_url($url);
         if(in_array($action['name']??'',['generate-qr-code-v2','generate-qr-code'],true)&&($parts['scheme']??'')==='https'&&
-            ($parts['host']??'')==='api.sandbox.midtrans.com')return $url;
+            in_array($parts['host']??'',['api.sandbox.midtrans.com','api.midtrans.com'],true))return $url;
     }
     return '';
 }

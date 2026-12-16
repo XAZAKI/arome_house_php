@@ -43,10 +43,14 @@ ensure_user_management_schema();
 ensure_store_promotions();
 db()->query('CREATE TABLE IF NOT EXISTS auth_password_resets (user_id INT UNSIGNED PRIMARY KEY, token_hash CHAR(64) NOT NULL UNIQUE, expires_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 ensure_hero_ads_schema();
+require_once __DIR__.'/includes/vouchers.php';
+require_once __DIR__.'/includes/qris-dynamic.php';
+ensure_voucher_schema();
 $products = load_products();
 
 if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
 if (!isset($_SESSION['wishlist'])) $_SESSION['wishlist'] = [];
+wishlist_sync_login();
 if (!isset($_SESSION['orders'])) $_SESSION['orders'] = [];
 
 $page = $_GET['page'] ?? 'home';
@@ -74,6 +78,7 @@ if (is_admin() && in_array($page, ['account', 'orders'], true)) {
 }
 
 if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='cart_item_update') cart_ui_update();
+if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['voucher_apply','voucher_remove','admin_voucher_save','admin_voucher_delete'], true)) handle_voucher_action($_POST['action']);
 if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['contact_send','testimonial_send','return_request','admin_category_save','admin_category_delete','admin_shipping_save','admin_shipping_delete','admin_testimonial_visibility','admin_return_status','admin_settings_save','admin_user_create'],true)) handle_compliance_action($_POST['action']);
 if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='notification_delete') handle_notification_delete();
 if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='admin_purchase_order_delete') handle_purchase_order_delete();
@@ -110,6 +115,8 @@ if($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['admin
 if($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action'] ?? '',['admin_collection_save','admin_collection_delete'],true))handle_collection_action($_POST['action']);
 if($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action'] ?? '',['admin_order_delete','admin_customer_save','admin_tracking_save','admin_tracking_delete'],true))handle_admin_management($_POST['action']);
 if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='admin_manual_payment_confirm')handle_manual_payment_confirm();
+if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='payment_proof_upload')handle_payment_proof_upload();
+if($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['uat_export']) && is_string($_GET['uat_export'])) { require_once __DIR__.'/includes/uat-export.php'; handle_uat_export($_GET['uat_export']); }
 if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='newsletter_subscribe') {
     $email=is_string($_POST['email'] ?? null)?strtolower(trim($_POST['email'])):'';
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals(auth_csrf(),$_POST['csrf']) || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>150) {
@@ -186,9 +193,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (isset($products[$id])) {
             if (in_array($id, $_SESSION['wishlist'], true)) {
                 $_SESSION['wishlist'] = array_values(array_diff($_SESSION['wishlist'], [$id]));
+                wishlist_persist($id, false);
                 flash('success', 'Produk dihapus dari wishlist.');
             } else {
                 $_SESSION['wishlist'][] = $id;
+                wishlist_persist($id, true);
                 flash('success', 'Produk disimpan ke wishlist.');
             }
         }
@@ -220,11 +229,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
 
         if (!$user || !(int)$user['is_active'] || !password_verify($password, $user['password'])) {
+            record_login_attempt($user ? (int)$user['id'] : null, $identity, false);
             flash('error', 'Email/No. HP atau password salah.');
             redirect('?page=login');
         }
 
         session_regenerate_id(true);
+        record_login_attempt((int)$user['id'], $identity, true);
+        unset($_SESSION['wishlist_synced'], $_SESSION['voucher']);
 
         $_SESSION['user'] = [
             'id' => (int)$user['id'],
@@ -364,7 +376,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'logout') {
-        unset($_SESSION['user']);
+        unset($_SESSION['user'], $_SESSION['voucher'], $_SESSION['wishlist_synced']);
+        $_SESSION['wishlist'] = [];
         flash('success', 'Kamu sudah logout.');
         redirect('?page=home');
     }
@@ -390,6 +403,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('error', 'Alamat pengiriman wajib diisi.');
             redirect('?page=checkout');
         }
+
+        $district = trim(is_string($_POST['district'] ?? null) ? $_POST['district'] : '');
+        $city = trim(is_string($_POST['city'] ?? null) ? $_POST['city'] : '');
+        $postalCode = trim(is_string($_POST['postal_code'] ?? null) ? $_POST['postal_code'] : '');
+        $shippingNote = trim(is_string($_POST['shipping_note'] ?? null) ? $_POST['shipping_note'] : '');
+        if ($district === '' || $city === '' || mb_strlen($district) > 100 || mb_strlen($city) > 100) { flash('error','Kecamatan dan kota/kabupaten wajib diisi.'); redirect('?page=checkout'); }
+        if (!preg_match('/^[0-9]{5}$/D', $postalCode)) { flash('error','Kode pos harus 5 digit angka.'); redirect('?page=checkout'); }
+        if (mb_strlen($address) > 500 || mb_strlen($shippingNote) > 255) { flash('error','Alamat atau catatan pengiriman terlalu panjang.'); redirect('?page=checkout'); }
+        $recipientName = mb_substr((string)($_SESSION['user']['name'] ?? ''), 0, 100);
+        $recipientPhone = mb_substr((string)($_SESSION['user']['phone'] ?? ''), 0, 30);
 
         $subtotal = cart_subtotal();
         $shippingCost = shipping_cost($shipping);
@@ -421,13 +444,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $products[$productId]=array_replace($products[$productId] ?? [],$current);
                 $subtotal+=(float)$current['price']*$qty;
             }
-            $grandTotal=$subtotal+$shippingCost;
-            $stmt = $conn->prepare('INSERT INTO orders (order_code,user_id,subtotal,shipping_cost,total,payment_method,shipping_method,address,status) VALUES (?,?,?,?,?,?,?,?,?)');
+            $voucherCode=null;$discount=0.0;
+            if(!empty($_SESSION['voucher'])) {
+                $applied=voucher_evaluate((string)$_SESSION['voucher'],(float)$subtotal,$userId,true);
+                $voucherCode=$applied['code'];$discount=(float)$applied['discount'];
+            }
+            $grandTotal=$subtotal-$discount+$shippingCost;
+            $stmt = $conn->prepare('INSERT INTO orders (order_code,user_id,subtotal,shipping_cost,total,payment_method,shipping_method,address,status,recipient_name,recipient_phone,shipping_district,shipping_city,shipping_postal_code,shipping_note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
             $status = 'Diproses';
-            $stmt->bind_param('sidddssss', $orderCode, $userId, $subtotal, $shippingCost, $grandTotal, $method, $shipping, $address, $status);
+            $stmt->bind_param('sidddssssssssss', $orderCode, $userId, $subtotal, $shippingCost, $grandTotal, $method, $shipping, $address, $status, $recipientName, $recipientPhone, $district, $city, $postalCode, $shippingNote);
             if (!$stmt->execute()) throw new Exception($stmt->error);
             $orderDbId = $stmt->insert_id;
             $stmt->close();
+            if($voucherCode!==null) {
+                $vs=$conn->prepare('UPDATE orders SET voucher_code=?,discount_amount=? WHERE id=?');
+                $vs->bind_param('sdi',$voucherCode,$discount,$orderDbId);
+                if(!$vs->execute())throw new RuntimeException('Voucher gagal disimpan.');$vs->close();
+                $vu=$conn->prepare('UPDATE vouchers SET used_count=used_count+1 WHERE code=?');
+                $vu->bind_param('s',$voucherCode);
+                if(!$vu->execute())throw new RuntimeException('Voucher gagal disimpan.');$vu->close();
+            }
 
             $payment=save_order_payment_total($conn,$orderDbId,$method,$grandTotal,payment_settings());
             $paymentUniqueCode=$payment['code'];$paymentTotal=$payment['total'];
@@ -484,6 +520,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
 
         $_SESSION['cart'] = [];
+        unset($_SESSION['voucher']);
         $paymentDestination=$method!=='COD'?'?page=awaiting-payment&id='.$orderDbId:'?page=orders';
         if(midtrans_ready()&&$method!=='COD') {
             try {midtrans_start_order($orderDbId,$userId);}
