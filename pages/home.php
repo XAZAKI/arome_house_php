@@ -92,6 +92,7 @@
                 <p class="home-product-gender"><?= e($product['gender']) ?></p>
                 <h3><a href="?page=product&id=<?= (int)$id ?>"><?= e($product['name']) ?></a></h3>
                 <strong class="home-product-price"><?= rupiah($product['price']) ?></strong>
+                <p class="product-rating"><?php if(!empty($product['reviews'])): ?><span aria-hidden="true">&#9733;</span> <?= e(number_format((float)$product['rating'],1)) ?> <small>(<?= (int)$product['reviews'] ?> ulasan)</small><?php else: ?><small>&#9734; Belum ada ulasan</small><?php endif; ?></p>
             </article>
             <?php endforeach; ?>
         </div>

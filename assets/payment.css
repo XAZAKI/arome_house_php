@@ -15,3 +15,5 @@
 .voucher-box input{flex:1 1 auto;min-width:0;width:100%}
 .voucher-box .btn{flex:0 0 auto;white-space:nowrap}
 .voucher-box p{margin:0;overflow-wrap:anywhere}
+
+.option[hidden]{display:none!important}

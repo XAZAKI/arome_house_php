@@ -24,6 +24,21 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('checkout-shipping').textContent = money(cost);
     total.textContent = money(Number(total.dataset.subtotal) + cost);
   };
+  const province = form.querySelector('[name="province"]');
+  const filterShipping = () => {
+    const radios = [...form.querySelectorAll('[name="shipping_method"]')];
+    radios.forEach(radio => {
+      const list = radio.dataset.provinces ? radio.dataset.provinces.split(',') : [];
+      const ok = !province.value || !list.length || list.includes(province.value);
+      radio.disabled = !ok;
+      radio.closest('label').hidden = !ok;
+      if (!ok) radio.checked = false;
+    });
+    const usable = radios.filter(radio => !radio.disabled);
+    if (!usable.some(radio => radio.checked) && usable[0]) usable[0].checked = true;
+    document.getElementById('shipping-empty').hidden = usable.length > 0;
+  };
+  if (province) { province.addEventListener('change', filterShipping); filterShipping(); }
   form.addEventListener('change', () => { updatePayment(); updateTotal(); });
   updatePayment(); updateTotal();
 });

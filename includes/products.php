@@ -72,7 +72,7 @@ function ensure_user_schema(): void {
     }
 
     $adminEmail = 'admin@aromehouse.test';
-    $check = $conn->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
+    $check = $conn->prepare("SELECT id FROM users WHERE email = ? OR role='admin' LIMIT 1");
     $check->bind_param('s', $adminEmail);
     $check->execute();
     $admin = $check->get_result()->fetch_assoc();
@@ -91,7 +91,7 @@ function ensure_user_schema(): void {
 
     // Seed owner account
     $ownerEmail = 'owner@aromehouse.test';
-    $checkOwner = $conn->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
+    $checkOwner = $conn->prepare("SELECT id FROM users WHERE email = ? OR role='owner' LIMIT 1");
     $checkOwner->bind_param('s', $ownerEmail);
     $checkOwner->execute();
     $owner = $checkOwner->get_result()->fetch_assoc();

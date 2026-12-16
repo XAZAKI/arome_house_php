@@ -76,7 +76,7 @@ $paginationUrl=static function(int $number) use($q,$gender,$category,$notes,$col
                 <?php foreach ($pagedProducts as $id=>$product): ?>
                 <article class="shop-product">
                     <a class="shop-product-image" href="?page=product&id=<?= (int)$id ?>" tabindex="-1" aria-hidden="true"><img src="<?= e($product['image']) ?>" alt="" loading="lazy" width="600" height="600"></a>
-                    <div class="shop-product-info"><p class="shop-product-gender"><?= e($product['gender']) ?></p><h2><a href="?page=product&id=<?= (int)$id ?>"><?= e($product['name']) ?></a></h2><div class="shop-product-price"><strong><?= rupiah($product['price']) ?></strong><?php if (($product['old_price'] ?? 0) > $product['price']): ?><del><?= rupiah($product['old_price']) ?></del><?php endif; ?></div><p class="product-stock"><?= e(product_stock_label($product)) ?></p></div>
+                    <div class="shop-product-info"><p class="shop-product-gender"><?= e($product['gender']) ?></p><h2><a href="?page=product&id=<?= (int)$id ?>"><?= e($product['name']) ?></a></h2><div class="shop-product-price"><strong><?= rupiah($product['price']) ?></strong><?php if (($product['old_price'] ?? 0) > $product['price']): ?><del><?= rupiah($product['old_price']) ?></del><?php endif; ?></div><p class="product-stock"><?= e(product_stock_label($product)) ?></p><p class="product-rating"><?php if(!empty($product['reviews'])): ?><span aria-hidden="true">&#9733;</span> <?= e(number_format((float)$product['rating'],1)) ?> <small>(<?= (int)$product['reviews'] ?> ulasan)</small><?php else: ?><small>&#9734; Belum ada ulasan</small><?php endif; ?></p></div>
                 </article>
                 <?php endforeach; ?>
             </div>
