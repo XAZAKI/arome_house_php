@@ -21,3 +21,4 @@
 #ongkir-results{display:grid;gap:.4rem}
 .ongkir-result{text-align:left;white-space:normal}
 #manual-shipping[hidden]{display:none!important}
+.courier-logo{width:48px;height:24px;flex:0 0 48px}
