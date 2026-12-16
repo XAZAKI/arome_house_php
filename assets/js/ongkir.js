@@ -77,7 +77,13 @@ document.addEventListener('DOMContentLoaded', () => {
         span.textContent = o.name + (o.etd ? ' · ' + o.etd : '');
         const strong = document.createElement('strong');
         strong.textContent = money(o.cost);
-        label.append(radio, span, strong);
+        const logo = document.createElement('img');
+        logo.className = 'courier-logo';
+        logo.src = 'assets/images/couriers/' + encodeURIComponent(o.key.split(':')[1]) + '.svg';
+        logo.alt = '';
+        logo.width = 48;
+        logo.height = 24;
+        label.append(radio, logo, span, strong);
         options.appendChild(label);
       });
       options.querySelector('input').dispatchEvent(new Event('change', { bubbles: true }));
