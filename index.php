@@ -21,6 +21,8 @@ ensure_compliance_schema();
 require_once __DIR__.'/includes/shipping-zones.php';
 ensure_shipping_zone_schema();
 require_once __DIR__.'/includes/ongkir.php';
+require_once __DIR__.'/includes/uat-export.php';
+if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['add_cart','add_cart_checkout','update_cart','remove_cart','checkout','login'], true)) { $keepCart = ($_POST['action']==='login'); register_shutdown_function(static fn() => save_cart_snapshot($keepCart)); }
 ensure_ongkir_schema();
 if ($_SERVER['REQUEST_METHOD']==='GET' && is_string($_GET['ongkir_ajax']??null)) handle_ongkir_ajax($_GET['ongkir_ajax']);
 if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['admin_ongkir_save','admin_ongkir_weights'], true)) handle_ongkir_admin();
@@ -275,6 +277,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $name = trim($_POST['name'] ?? $_SESSION['user']['name']);
         $phone = trim($_POST['phone'] ?? '');
+        if ($phone !== '') { try { $phone = auth_phone($phone); } catch (InvalidArgumentException $error) { flash('error', $error->getMessage()); redirect($accountDestination); } }
         $phoneDb = $phone === '' ? null : $phone;
         $email = strtolower(trim($_POST['email'] ?? $_SESSION['user']['email']));
         $userId = (int)$_SESSION['user']['id'];
@@ -285,7 +288,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $emailChanged = $email !== strtolower(trim((string)($_SESSION['user']['email'] ?? '')));
-        $phoneChanged = $phone !== trim((string)($_SESSION['user']['phone'] ?? ''));
+        $oldPhone = trim((string)($_SESSION['user']['phone'] ?? ''));
+        try { $oldPhone = $oldPhone === '' ? '' : auth_phone($oldPhone); } catch (InvalidArgumentException $error) {}
+        $phoneChanged = $phone !== $oldPhone;
         // Status verifikasi lama tidak berlaku untuk email/nomor yang diganti.
         $updates = ['name = ?', 'email = ?', 'phone = ?'];
         if ($emailChanged) $updates[] = 'email_verified_at = NULL';
