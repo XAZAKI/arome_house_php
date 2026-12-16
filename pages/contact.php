@@ -34,7 +34,7 @@
         <div>
             <span>☎</span>
             <h3>Customer Support</h3>
-            <p>+62 812-3456-7890</p>
+            <p>+62 857-8064-4686</p>
             <p>Senin–Sabtu, 09.00–18.00</p>
         </div>
 
@@ -42,7 +42,7 @@
         <div>
             <span>✉</span>
             <h3>Email</h3>
-            <p>hello@aromehouse.test</p>
+            <p>aromehouseparfum@gmail.com</p>
         </div>
     </div>
 </section>

@@ -18,7 +18,7 @@ function ensure_compliance_schema(): void {
     $c->query("UPDATE shipping_methods SET eta='2–4 hari' WHERE name LIKE 'Reguler%' AND eta=''");
     $c->query("UPDATE shipping_methods SET eta='1 hari' WHERE name LIKE 'Next Day%' AND eta=''");
     $c->query("UPDATE shipping_methods SET eta='Hari ini' WHERE name LIKE 'Same Day%' AND eta=''");
-    $defaults=['store_name'=>'ARÔME HOUSE','contact_email'=>'hello@aromehouse.test','contact_phone'=>'+62 812-3456-7890','contact_address'=>'Jakarta, Indonesia','vision'=>'Menjadi rumah parfum pilihan yang membantu setiap orang mengekspresikan karakter dirinya.','mission'=>'Menyediakan pilihan parfum berkualitas, pelayanan yang hangat, dan pengalaman belanja yang mudah serta terpercaya.'];
+    $defaults=['store_name'=>'ARÔME HOUSE','contact_email'=>'aromehouseparfum@gmail.com','contact_phone'=>'+62 857-8064-4686','contact_address'=>'Jakarta, Indonesia','vision'=>'Menjadi rumah parfum pilihan yang membantu setiap orang mengekspresikan karakter dirinya.','mission'=>'Menyediakan pilihan parfum berkualitas, pelayanan yang hangat, dan pengalaman belanja yang mudah serta terpercaya.'];
     $st=$c->prepare('INSERT IGNORE INTO website_settings(setting_key,setting_value) VALUES(?,?)');foreach($defaults as $k=>$v){$st->bind_param('ss',$k,$v);$st->execute();}$st->close();
     $count=$c->query('SELECT COUNT(*) n FROM shipping_methods')->fetch_assoc()['n']??0;if(!$count){$seed=[['Dalam kota (1-2 hari)',10000,'1-2 hari'],['Jabodetabek (2-4 hari)',18000,'2-4 hari'],['Luar kota (3-7 hari)',35000,'3-7 hari']];$st=$c->prepare('INSERT INTO shipping_methods(name,cost,eta) VALUES(?,?,?)');foreach($seed as [$n,$cost,$eta]){$st->bind_param('sds',$n,$cost,$eta);$st->execute();}$st->close();}
 }
