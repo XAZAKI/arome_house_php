@@ -2381,3 +2381,13 @@ input::file-selector-button { font-family:var(--font-ui); }
 .ship-cancelled{text-align:center;color:#a33}
 @media(max-width:600px){.ship-visual{padding:18px 10px 16px;border-radius:16px}.ship-route{margin:0 34px;height:84px}.ship-node{width:64px}.ship-node span{width:46px;height:46px;font-size:20px}.ship-line{top:19px}.ship-node small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.ship-line i,.ship-node.now span{animation:none}}
+
+/* Voucher di halaman promo */
+.voucher-promo h2{margin:0 0 4px}
+.voucher-promo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:16px}
+.voucher-card{background:#fff;border:2px dashed var(--theme-ink);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 22px rgb(var(--theme-ink-rgb)/.08)}
+.voucher-off{font-size:13px;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
+.voucher-code{font-size:26px;letter-spacing:.08em}
+.voucher-card p{margin:0}
+.voucher-card small{opacity:.75}
+.voucher-card .btn{margin-top:auto;align-self:flex-start}
