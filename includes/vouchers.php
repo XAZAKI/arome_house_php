@@ -26,8 +26,20 @@ function ensure_voucher_schema(): void {
     $cols = [];
     $r = $c->query('SHOW COLUMNS FROM orders');
     while ($r && $x = $r->fetch_assoc()) $cols[] = $x['Field'];
+    $vc = [];
+    $r = $c->query('SHOW COLUMNS FROM vouchers');
+    while ($r && $x = $r->fetch_assoc()) $vc[] = $x['Field'];
+    if (!in_array('show_on_promo', $vc, true) && $c->query('ALTER TABLE vouchers ADD COLUMN show_on_promo TINYINT(1) NOT NULL DEFAULT 0')) $c->query("UPDATE vouchers SET show_on_promo=1 WHERE code IN ('HEMAT10','AROMA15K')");
     if (!in_array('voucher_code', $cols, true)) $c->query('ALTER TABLE orders ADD COLUMN voucher_code VARCHAR(40) NULL');
     if (!in_array('discount_amount', $cols, true)) $c->query('ALTER TABLE orders ADD COLUMN discount_amount DECIMAL(12,2) NOT NULL DEFAULT 0');
+}
+
+/** Voucher aktif, belum habis/kedaluwarsa, yang ditandai tampil di halaman promo. */
+function vouchers_for_promo_page(): array {
+    $r = db()->query("SELECT * FROM vouchers WHERE is_active=1 AND show_on_promo=1 AND (starts_at IS NULL OR starts_at<=CURDATE()) AND (ends_at IS NULL OR ends_at>=CURDATE()) AND (quota=0 OR used_count<quota) ORDER BY id");
+    $rows = [];
+    while ($r && $x = $r->fetch_assoc()) $rows[] = $x;
+    return $rows;
 }
 
 function voucher_normalize_code(string $code): string {
@@ -117,6 +129,7 @@ function handle_voucher_action(string $action): never {
             $start = trim((string)($_POST['starts_at'] ?? '')) ?: null;
             $end = trim((string)($_POST['ends_at'] ?? '')) ?: null;
             $active = isset($_POST['is_active']) ? 1 : 0;
+            $showPromo = isset($_POST['show_on_promo']) ? 1 : 0;
             if (!preg_match('/^[A-Z0-9_-]{3,40}$/D', $code)) throw new InvalidArgumentException('Kode voucher 3–40 karakter: huruf, angka, strip.');
             foreach ([$value, $min, $max, $quota] as $n) if (!preg_match('/^\d{1,9}$/D', $n)) throw new InvalidArgumentException('Nilai, minimal belanja, maksimal potongan, dan kuota harus angka bulat tidak negatif.');
             if ((int)$value < 1) throw new InvalidArgumentException('Nilai voucher minimal 1.');
@@ -125,11 +138,11 @@ function handle_voucher_action(string $action): never {
             if ($start && $end && $end < $start) throw new InvalidArgumentException('Tanggal berakhir harus setelah tanggal mulai.');
             $v = (float)$value; $m = (float)$min; $mx = (float)$max; $q = (int)$quota;
             if ($id > 0) {
-                $st = $c->prepare('UPDATE vouchers SET code=?,description=?,type=?,value=?,min_purchase=?,max_discount=?,quota=?,starts_at=?,ends_at=?,is_active=? WHERE id=?');
-                $st->bind_param('sssdddissii', $code, $desc, $type, $v, $m, $mx, $q, $start, $end, $active, $id);
+                $st = $c->prepare('UPDATE vouchers SET code=?,description=?,type=?,value=?,min_purchase=?,max_discount=?,quota=?,starts_at=?,ends_at=?,is_active=?,show_on_promo=? WHERE id=?');
+                $st->bind_param('sssdddissiii', $code, $desc, $type, $v, $m, $mx, $q, $start, $end, $active, $showPromo, $id);
             } else {
-                $st = $c->prepare('INSERT INTO vouchers(code,description,type,value,min_purchase,max_discount,quota,starts_at,ends_at,is_active) VALUES(?,?,?,?,?,?,?,?,?,?)');
-                $st->bind_param('sssdddissi', $code, $desc, $type, $v, $m, $mx, $q, $start, $end, $active);
+                $st = $c->prepare('INSERT INTO vouchers(code,description,type,value,min_purchase,max_discount,quota,starts_at,ends_at,is_active,show_on_promo) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
+                $st->bind_param('sssdddissii', $code, $desc, $type, $v, $m, $mx, $q, $start, $end, $active, $showPromo);
             }
             if (!$st->execute()) {
                 $errno = $st->errno;
