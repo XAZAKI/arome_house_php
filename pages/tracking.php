@@ -31,7 +31,7 @@ $currentStep = $foundOrder ? ($statusOrder[$foundOrder['status']] ?? 2) : 0;
         $shipMsg=[1=>'Pesanan kamu sudah kami terima.',2=>'Toko sedang menyiapkan dan mengemas parfum kamu.',3=>'Paket sudah dengan kurir dan sedang dalam perjalanan ke alamat kamu.',4=>'Paket sudah sampai. Terima kasih sudah belanja!'][$currentStep] ?? '';
         $shipNodes=[['🛍️','Toko'],['📦','Dikemas'],['🚚','Dikirim'],['🏠','Sampai']];
     ?>
-    <div class="ship-visual" aria-label="Posisi pengiriman">
+    <div class="ship-visual" aria-label="Posisi pengiriman"><div class="ship-head"><b>Perjalanan Paketmu</b><span><?= e($foundOrder['status']) ?></span></div>
         <div class="ship-route"><div class="ship-line"><i style="width:<?= (int)$shipPct ?>%"></i></div>
             <?php foreach($shipNodes as $i=>[$ico,$lbl]): ?><div class="ship-node <?= $currentStep>=$i+1?'done':'' ?> <?= $currentStep===$i+1?'now':'' ?>" style="left:<?= $i*33.333 ?>%"><span><?= $ico ?></span><small><?= e($lbl) ?></small></div><?php endforeach; ?>
         </div>
