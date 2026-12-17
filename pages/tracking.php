@@ -24,6 +24,20 @@ $currentStep = $foundOrder ? ($statusOrder[$foundOrder['status']] ?? 2) : 0;
     <?php if($foundOrder['status']==='Dikirim'&&!$foundOrder['tracking_number']): ?><div class="form-card"><p>Pesanan sudah dikirim. Nomor resi sedang diperbarui oleh toko.</p></div><?php endif; ?>
     <?php $courierUrl=courier_tracking_url((string)$foundOrder['courier']); if($foundOrder['tracking_number']&&$courierUrl): ?><div class="form-card"><a class="btn btn-outline" href="<?= e($courierUrl) ?>" target="_blank" rel="noopener noreferrer">Lacak di situs <?= e($foundOrder['courier']) ?></a></div><?php endif; ?>
     <div class="tracking-head"><div><span class="tag">ORDER ID</span><h2><?= e($foundOrder['order_code']) ?></h2><p><?= e(date('d M Y H:i',strtotime($foundOrder['created_at']))) ?></p></div><strong class="status"><?= e($foundOrder['status']) ?></strong></div>
+    <?php if($foundOrder['status']==='Dibatalkan'): ?>
+    <div class="ship-visual ship-cancelled"><strong>Pesanan dibatalkan</strong><p>Pesanan ini tidak dikirim.</p></div>
+    <?php else:
+        $shipPct=[1=>0,2=>33,3=>66,4=>100][$currentStep] ?? 0;
+        $shipMsg=[1=>'Pesanan kamu sudah kami terima.',2=>'Toko sedang menyiapkan dan mengemas parfum kamu.',3=>'Paket sudah dengan kurir dan sedang dalam perjalanan ke alamat kamu.',4=>'Paket sudah sampai. Terima kasih sudah belanja!'][$currentStep] ?? '';
+        $shipNodes=[['🛍️','Toko'],['📦','Dikemas'],['🚚','Dikirim'],['🏠','Sampai']];
+    ?>
+    <div class="ship-visual" aria-label="Posisi pengiriman">
+        <div class="ship-route"><div class="ship-line"><i style="width:<?= (int)$shipPct ?>%"></i></div>
+            <?php foreach($shipNodes as $i=>[$ico,$lbl]): ?><div class="ship-node <?= $currentStep>=$i+1?'done':'' ?> <?= $currentStep===$i+1?'now':'' ?>" style="left:<?= $i*33.333 ?>%"><span><?= $ico ?></span><small><?= e($lbl) ?></small></div><?php endforeach; ?>
+        </div>
+        <p class="ship-msg"><?= e($shipMsg) ?><?php if($foundOrder['courier']): ?> Kurir: <strong><?= e($foundOrder['courier']) ?></strong><?php endif; ?></p>
+    </div>
+    <?php endif; ?>
     <div class="tracking-steps">
         <?php foreach([[1,'Pesanan dibuat','Pesanan diterima'],[2,'Diproses','Sedang disiapkan'],[3,'Dikirim','Diserahkan ke kurir'],[4,'Diterima','Sampai tujuan']] as [$step,$title,$desc]): ?>
         <div class="tracking-step <?= $currentStep >= $step ? 'active':'' ?>"><span><?= $currentStep >= $step ? '✓' : $step ?></span><strong><?= e($title) ?></strong><small><?= e($desc) ?></small></div>
