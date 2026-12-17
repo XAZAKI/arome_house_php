@@ -2359,3 +2359,17 @@ button, input, textarea, select, option, optgroup, table { font-family:var(--fon
 input::file-selector-button { font-family:var(--font-ui); }
 .product-stock{font-size:12px;line-height:1.6;color:#61546d;margin:8px 0}.product-actions>.product-stock{grid-column:1/-1}.detail-info>.product-stock{font-size:14px;font-weight:600}
 .nav-actions .header-account-link .header-profile-photo{width:36px;height:36px;object-fit:cover;border-radius:50%;border:1px solid #e8e1ed}
+
+/* Visual pengiriman */
+.ship-visual{background:#fff;border:1px solid #e7e0d6;border-radius:12px;padding:28px 36px 18px;margin:18px 0}
+.ship-route{position:relative;height:84px;margin:0 22px}
+.ship-line{position:absolute;left:0;right:0;top:22px;height:6px;background:#e7e0d6;border-radius:3px}
+.ship-line i{display:block;height:100%;background:#1f1b16;border-radius:3px;transition:width .6s}
+.ship-node{position:absolute;top:0;transform:translateX(-50%);text-align:center;width:70px}
+.ship-node span{display:flex;align-items:center;justify-content:center;width:50px;height:50px;margin:0 auto;border-radius:50%;background:#f3eee6;border:2px solid #e7e0d6;font-size:22px;filter:grayscale(1);opacity:.6}
+.ship-node.done span{background:#fff;border-color:#1f1b16;filter:none;opacity:1}
+.ship-node.now span{box-shadow:0 0 0 5px rgba(31,27,22,.15)}
+.ship-node small{display:block;margin-top:6px;font-size:12px}
+.ship-msg{text-align:center;margin:8px 0 0}
+.ship-cancelled{text-align:center;color:#a33}
+@media(max-width:600px){.ship-visual{padding:20px 12px 14px}.ship-route{margin:0 30px}.ship-node{width:56px}.ship-node span{width:42px;height:42px;font-size:18px}.ship-line{top:18px}}
