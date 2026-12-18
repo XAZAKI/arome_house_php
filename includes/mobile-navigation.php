@@ -4,9 +4,9 @@
         <button type="button" class="mobile-menu-close" aria-label="Tutup menu">&times;</button>
     </div>
     <nav class="mobile-menu-links" aria-label="Menu utama HP">
-        <a href="?page=home">Beranda</a><a href="?page=catalog">Produk</a>
-        <a href="?page=promo">Promo</a><a href="?page=news">Berita</a>
-        <a href="?page=about">Tentang Kami</a><a href="?page=contact">Kontak</a>
+        <a href="?page=home">Beranda</a><a href="?page=about">Tentang Kami</a>
+        <a href="?page=catalog">Produk</a><a href="?page=promo">Promo</a>
+        <a href="?page=news">Berita</a><a href="?page=contact">Kontak</a>
     </nav>
     <div class="mobile-menu-account">
         <a href="?page=wishlist"><i class="bi bi-heart" aria-hidden="true"></i> Wishlist</a>
