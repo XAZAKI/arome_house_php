@@ -68,6 +68,10 @@ $accountIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
                 Beranda
             </a>
 
+            <a class="<?= $page === 'about' ? 'active' : '' ?>" href="?page=about">
+                Tentang Kami
+            </a>
+
             <a class="<?= $page === 'catalog' ? 'active' : '' ?>" href="?page=catalog">
                 Produk
             </a>
@@ -78,10 +82,6 @@ $accountIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
             <a class="<?= $page === 'news' ? 'active' : '' ?>" href="?page=news">
                 Berita
-            </a>
-
-            <a class="<?= $page === 'about' ? 'active' : '' ?>" href="?page=about">
-                Tentang Kami
             </a>
 
             <a class="<?= $page === 'contact' ? 'active' : '' ?>" href="?page=contact">
