@@ -405,6 +405,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('?page=cart');
         }
 
+        checkout_draft_save($_POST);
         try { $method = checkout_payment_method($_POST); }
         catch (InvalidArgumentException $error) { flash('error',$error->getMessage()); redirect('?page=checkout'); }
         $shipping = is_string($_POST['shipping_method'] ?? null) ? $_POST['shipping_method'] : '';
@@ -553,7 +554,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
 
         $_SESSION['cart'] = [];
-        unset($_SESSION['voucher']);
+        unset($_SESSION['voucher'], $_SESSION['checkout_draft']);
         $paymentDestination=$method!=='COD'?'?page=awaiting-payment&id='.$orderDbId:'?page=orders';
         if(midtrans_ready()&&$method!=='COD') {
             try {midtrans_start_order($orderDbId,$userId);}

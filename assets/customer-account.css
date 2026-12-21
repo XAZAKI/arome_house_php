@@ -11,3 +11,7 @@
 .customer-verify-notice p{margin:4px 0 0;font-size:12px;line-height:1.6;color:#7d6636}
 .customer-verify-notice .btn{margin-left:auto;flex:0 0 auto;white-space:nowrap}
 @media(max-width:600px){.customer-verify-notice{flex-wrap:wrap}.customer-verify-notice .btn{margin-left:0;width:100%;text-align:center}}
+.customer-panel > .email-verification-page.email-verification-embedded{padding:24px 25px}
+.email-verification-embedded .email-verification-content > *{min-width:0}
+.email-verification-embedded .email-verification-tip{overflow-wrap:anywhere}
+@media(max-width:560px){.customer-panel > .email-verification-page.email-verification-embedded{padding:20px}}

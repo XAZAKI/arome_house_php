@@ -2,8 +2,11 @@
 .footer-reference-grid{width:min(1280px,92%);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 190px 220px;gap:40px;padding-bottom:28px}
 .site-iridescent .footer .brand.arome-logo{width:126px;min-width:126px;height:82px;background:transparent;margin:0 0 18px}
 .site-iridescent .footer .brand.arome-logo img{filter:none}
-.site-iridescent .footer .footer-contact-line{display:flex;align-items:center;gap:12px;margin:10px 0;color:#554a64;font-size:14px;overflow-wrap:anywhere}
+.site-iridescent .footer .footer-contact-line{display:flex;align-items:center;gap:12px;margin:10px 0;min-height:44px;padding:4px 0;color:#554a64;font-size:14px;overflow-wrap:anywhere;cursor:pointer}
 .footer-contact-line i{font-size:20px;color:#393047;flex-shrink:0}
+.footer-email-link span{text-decoration:underline;text-underline-offset:4px}
+.footer-copy-status{display:block;min-height:16px;font-size:12px;color:#554a64}
+.footer-copy-status:empty{display:none}
 .footer-link-column{padding-top:16px}
 .footer-link-column h2{font-size:16px;font-weight:600;margin:0 0 16px;color:#393047}
 .site-iridescent .footer .footer-link-column a{display:block;width:fit-content;color:#554a64;font-size:13px;line-height:1.6;margin:0 0 10px;text-decoration:none}

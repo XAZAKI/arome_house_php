@@ -1,4 +1,30 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const copyText = (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  };
+  const fallbackCopy = (text) => {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (_) {}
+    area.remove();
+    return copied;
+  };
+  document.querySelectorAll('[data-email-copy]').forEach(link => {
+    link.addEventListener('click', async () => {
+      const status = link.parentElement.querySelector('.footer-copy-status');
+      const copied = await copyText(link.dataset.emailCopy);
+      if (status) status.textContent = copied ? 'Email disalin.' : 'Email: ' + link.dataset.emailCopy;
+    });
+  });
   const hero = document.querySelector('.hero-slider');
   if (hero) {
     const track = hero.querySelector('.hero-track');

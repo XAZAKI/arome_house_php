@@ -91,15 +91,23 @@ function voucher_session_state(float $subtotal): ?array {
     }
 }
 
+function checkout_draft_save(array $input): void {
+    $fields=['address','province','district','city','postal_code','shipping_note','shipping_method','payment_type','bank','destination_id','ongkir_label'];
+    $draft=[];
+    foreach($fields as $field){ if(!isset($input[$field])||!is_string($input[$field]))continue; $value=trim($input[$field]); $draft[$field]=mb_substr($value,0,$field==='address'?500:($field==='shipping_note'?255:100)); }
+    if($draft) $_SESSION['checkout_draft']=$draft;
+}
 function handle_voucher_action(string $action): never {
     try {
         if ($action === 'voucher_apply' || $action === 'voucher_remove') {
             require_login();
             if ($action === 'voucher_remove') {
+                checkout_draft_save($_POST);
                 unset($_SESSION['voucher']);
                 flash('success', 'Voucher dilepas.');
                 redirect('?page=checkout');
             }
+            checkout_draft_save($_POST);
             $info = voucher_evaluate((string)($_POST['voucher_code'] ?? ''), (float)cart_subtotal(), (int)$_SESSION['user']['id']);
             $_SESSION['voucher'] = $info['code'];
             flash('success', 'Voucher ' . $info['code'] . ' dipasang. Potongan ' . rupiah($info['discount']) . '.');
