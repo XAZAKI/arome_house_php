@@ -23,6 +23,18 @@ function ensure_store_promotions(): void {
         }
         db()->commit();
     } catch(Throwable $error) { db()->rollback(); throw $error; }
+    // Kartu promo dengan produk terkait harus membuka halaman detail produk.
+    $promoFix=db()->query("SELECT id,content FROM store_promotions WHERE placement='promo'");
+    while($promoFix && $promoRow=$promoFix->fetch_assoc()) {
+        $promoData=json_decode($promoRow['content'],true);
+        if(is_array($promoData)&&($promoData['target']??'')==='promo'&&(int)($promoData['product_id']??0)>0) {
+            $promoData['target']='product';
+            $promoJson=json_encode($promoData,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+            $promoId=(int)$promoRow['id'];
+            $promoStmt=db()->prepare('UPDATE store_promotions SET content=? WHERE id=?');
+            $promoStmt->bind_param('si',$promoJson,$promoId);$promoStmt->execute();$promoStmt->close();
+        }
+    }
 }
 function store_promotions(string $placement, bool $visible=true): array {
     $stmt=db()->prepare('SELECT * FROM store_promotions WHERE placement=?'.($visible?' AND is_visible=1':'').' ORDER BY sort_order,id');

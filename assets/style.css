@@ -858,14 +858,22 @@ button {
   margin: 13px 0;
 }
 .form-card input,
+.form-card select,
 .form-card textarea,
 .auth-form input {
   width: 100%;
+  box-sizing: border-box;
   border: 1px solid var(--theme-surface);
   border-radius: 4px;
   padding: 11px;
   background: var(--theme-white);
+  color: var(--theme-ink);
   margin-top: 6px;
+  color-scheme: light;
+}
+.form-card select option {
+  background: var(--theme-white);
+  color: var(--theme-ink);
 }
 .form-card textarea {
   min-height: 100px;
@@ -2391,3 +2399,14 @@ input::file-selector-button { font-family:var(--font-ui); }
 .voucher-card p{margin:0}
 .voucher-card small{opacity:.75}
 .voucher-card .btn{margin-top:auto;align-self:flex-start}
+
+/* Pesanan Masuk: ringkas agar tidak perlu geser ke samping */
+.admin-workspace .orders-table{table-layout:auto;width:100%}
+.admin-workspace .orders-table th{padding:12px 10px;font-size:11px;white-space:normal}
+.admin-workspace .orders-table td{padding:12px 10px;font-size:12px;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.admin-workspace .orders-table td small{display:block;font-size:11px;margin-top:3px}
+.admin-workspace .orders-table .erp-inline{min-width:0;flex-wrap:wrap;gap:6px}
+.admin-workspace .orders-table .erp-inline select{max-width:110px;padding:7px 6px;font-size:12px}
+.admin-workspace .orders-table .management-row-actions{gap:6px 10px;margin-top:6px}
+.admin-workspace .orders-table .management-row-actions a,.admin-workspace .orders-table .erp-link-danger{font-size:11px;white-space:nowrap}
+@media(max-width:1200px){.admin-workspace .orders-table{min-width:0!important}.admin-workspace .orders-table thead{display:none}.admin-workspace .orders-table,.admin-workspace .orders-table tbody,.admin-workspace .orders-table tr,.admin-workspace .orders-table td{display:block;width:100%}.admin-workspace .orders-table tr{border-top:1px solid var(--theme-surface);padding:10px 0}.admin-workspace .orders-table td{border:0;padding:5px 14px}}

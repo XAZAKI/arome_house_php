@@ -42,5 +42,17 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   if (province) { province.addEventListener('change', filterShipping); filterShipping(); }
   form.addEventListener('change', () => { updatePayment(); updateTotal(); });
+  const draftForms = ['voucher-form', 'voucher-remove-form'].map(id => document.getElementById(id)).filter(Boolean);
+  draftForms.forEach(draftForm => draftForm.addEventListener('submit', () => {
+    form.querySelectorAll('input, select, textarea').forEach(field => {
+      if (!field.name || field.disabled || ['action', 'voucher_code', 'submit', 'button'].includes(field.name) || ['submit', 'button', 'file'].includes(field.type)) return;
+      if (['radio', 'checkbox'].includes(field.type) && !field.checked) return;
+      const hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = field.name;
+      hidden.value = field.value;
+      draftForm.appendChild(hidden);
+    });
+  }));
   updatePayment(); updateTotal();
 });

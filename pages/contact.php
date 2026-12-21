@@ -34,7 +34,7 @@
         <div>
             <span>☎</span>
             <h3>Customer Support</h3>
-            <p>+62 857-8064-4686</p>
+            <p><a href="https://wa.me/6285780644686" target="_blank" rel="noopener">+62 857-8064-4686</a></p>
             <p>Senin–Sabtu, 09.00–18.00</p>
         </div>
 
@@ -42,7 +42,7 @@
         <div>
             <span>✉</span>
             <h3>Email</h3>
-            <p>aromehouseparfum@gmail.com</p>
+            <p><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=aromehouseparfum@gmail.com" target="_blank" rel="noopener">aromehouseparfum@gmail.com</a></p>
         </div>
     </div>
 </section>

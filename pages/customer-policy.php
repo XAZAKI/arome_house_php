@@ -12,7 +12,7 @@ $policy=json_decode(file_get_contents(__DIR__.'/../assets/content/'.$policyNames
                 <?php foreach($section['questions'] as $question): ?><details class="customer-faq-item"><summary><?= e($question['question']) ?></summary><div><?php foreach($question['paragraphs'] as $paragraph): ?><p><?= e($paragraph) ?></p><?php endforeach; ?></div></details><?php endforeach; ?>
             <?php else: ?>
                 <?php foreach($section['paragraphs'] ?? [] as $paragraphIndex=>$paragraph): ?><p><?= e($paragraph) ?></p><?php if($paragraphIndex===0 && !empty($section['items'])): ?><ul><?php foreach($section['items'] as $item): ?><li><?= e($item) ?></li><?php endforeach; ?></ul><?php endif; ?><?php endforeach; ?>
-                <?php if(!empty($section['contact'])): ?><p><strong>Email:</strong> <a href="mailto:aromehouseparfum@gmail.com">aromehouseparfum@gmail.com</a><br><strong>WhatsApp:</strong> <a href="https://wa.me/6285780644686" target="_blank" rel="noopener">+62 857-8064-4686</a></p><a href="?page=contact" class="customer-policy-contact">Contact Customer Support</a><?php endif; ?>
+                <?php if(!empty($section['contact'])): ?><p><strong>Email:</strong> <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=aromehouseparfum@gmail.com" target="_blank" rel="noopener">aromehouseparfum@gmail.com</a><br><strong>WhatsApp:</strong> <a href="https://wa.me/6285780644686" target="_blank" rel="noopener">+62 857-8064-4686</a></p><a href="?page=contact" class="customer-policy-contact">Contact Customer Support</a><?php endif; ?>
             <?php endif; ?>
         </section>
         <?php endforeach; ?>
