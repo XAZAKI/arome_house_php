@@ -4,8 +4,7 @@
     <div class="footer-reference-grid">
         <div class="footer-reference-brand">
             <a class="brand footer-brand arome-logo" href="?page=home" aria-label="ARÔME HOUSE — Beranda"><img src="assets/images/logo/arome-black.svg" alt="ARÔME HOUSE"></a>
-            <a class="footer-contact-line footer-email-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=AromeHouseParfum@gmail.com" target="_blank" rel="noopener" data-email-copy="AromeHouseParfum@gmail.com" title="Kirim email ke AromeHouseParfum@gmail.com"><i class="bi bi-envelope" aria-hidden="true"></i><span>AromeHouseParfum@gmail.com</span></a>
-            <span class="footer-copy-status" role="status" aria-live="polite"></span>
+            <a class="footer-contact-line footer-email-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=AromeHouseParfum@gmail.com" target="_blank" rel="noopener" title="Kirim email ke AromeHouseParfum@gmail.com"><i class="bi bi-envelope" aria-hidden="true"></i><span>AromeHouseParfum@gmail.com</span></a>
             <a class="footer-contact-line" href="https://wa.me/6285780644686" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>+62 857-8064-4686</span></a>
             <details class="footer-newsletter"><summary>SUBSCRIBE TO NEWSLETTER</summary><form method="post"><input type="hidden" name="action" value="newsletter_subscribe"><input type="hidden" name="csrf" value="<?= e(auth_csrf()) ?>"><label for="newsletter-email">Email untuk informasi promo</label><div><input id="newsletter-email" type="email" name="email" required maxlength="150" autocomplete="email" placeholder="Email kamu"><button type="submit">Daftar</button></div></form></details>
         </div>
