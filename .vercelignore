@@ -4,5 +4,7 @@ tests
 tools
 database.sql
 *.log
+config/*.local.php
+.c
 arome-house-hosting.zip
 node_modules
