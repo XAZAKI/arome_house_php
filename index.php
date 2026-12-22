@@ -85,6 +85,8 @@ if (is_admin() && in_array($page, ['account', 'orders'], true)) {
     redirect('?page=admin&tab=' . ($page === 'account' ? 'profile' : 'orders'));
 }
 
+/* Aksi menu khusus owner: menu yang tertutup saja tidak cukup, POST langsung juga harus ditolak. */
+if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['admin_user_create','admin_user_manage','erp_expense_save','erp_budget_save','erp_budget_delete','admin_payment_save','admin_qris_save','admin_reset_data','admin_profit_cost','finance_expense_save'],true)) require_owner();
 if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='cart_item_update') cart_ui_update();
 if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['voucher_apply','voucher_remove','admin_voucher_save','admin_voucher_delete'], true)) handle_voucher_action($_POST['action']);
 if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['contact_send','testimonial_send','return_request','admin_category_save','admin_category_delete','admin_shipping_save','admin_shipping_delete','admin_testimonial_visibility','admin_return_status','admin_settings_save','admin_user_create'],true)) handle_compliance_action($_POST['action']);
@@ -111,7 +113,7 @@ if ($page==='checkout' && ($stockErrors=cart_stock_errors())) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'admin_reset_data') handle_admin_reset();
 require_once __DIR__.'/includes/budgets.php';
 if($page==='admin')require_admin();
-if($page==='admin'&&($_GET['tab']??'')==='reports'&&in_array($_GET['export']??'',['pdf','csv'],true))finance_export();
+if($page==='admin'&&($_GET['tab']??'')==='reports'&&in_array($_GET['export']??'',['pdf','csv'],true)){require_owner();finance_export();}
 if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['midtrans_start','midtrans_sync'],true)) handle_midtrans_action($_POST['action']);
 if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['customer_photo_upload','customer_photo_remove'],true)) handle_profile_photo($_POST['action']);
 if ($_SERVER['REQUEST_METHOD']==='POST' && in_array($_POST['action']??'', ['admin_payment_save','admin_qris_save'],true)) handle_payment_settings();

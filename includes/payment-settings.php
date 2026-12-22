@@ -79,6 +79,12 @@ function validate_qris_settings(array $input,string $image,array $current,bool $
     if(!$settings['qris_enabled']&&!$settings['transfer_enabled']&&!$settings['cod_enabled'])throw new InvalidArgumentException('Aktifkan minimal satu metode pembayaran.');
     return $settings;
 }
+/** QRIS statis tidak memuat nominal, jadi pembeli harus mengetiknya sendiri. */
+function qris_amount_notice(float $total, bool $copy=false): string {
+    return '<div class="payment-qris-amount"><small>Nominal yang harus dibayar</small><strong>'.rupiah($total).'</strong>'
+        .($copy?'<button type="button" class="payment-copy" data-payment-copy="'.(int)$total.'" aria-label="Salin nominal pembayaran">Salin nominal</button>':'')
+        .'<p>Ketik nominal ini sendiri setelah memindai QRIS. Jumlahnya harus sama persis dan sudah termasuk ongkir.</p></div>';
+}
 function handle_payment_settings(): never {
     require_admin();ob_start();$uploaded='';
     try {
